@@ -92,6 +92,16 @@ padding:max(10px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 
 #banner{position:fixed;left:50%;bottom:calc(10% + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:4;pointer-events:none;max-width:min(520px,calc(100% - 32px));
 background:rgba(14,20,27,.82);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:8px 16px;
 font-family:var(--f-display);font-weight:700;font-size:16px;text-align:center;text-wrap:balance}
+#sLayout{position:fixed;top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:6;width:min(460px,calc(100% - 32px))}
+#sLayout .lay{background:rgba(20,29,39,.92);border:1px solid var(--line);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:6px}
+.lay-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+#sLayout .chip{padding:5px 11px;font-size:13px}
+#sLayout .btn.small{padding:7px 14px}
+#sLayout p{font-size:13px;line-height:1.6}
+.lay-row{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted)}
+.lay-row input{flex:1;accent-color:var(--accent)}
+.meter{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;color:var(--muted);background:var(--bg);border-radius:8px;padding:4px 10px;flex:none}
+.meter b{font-family:var(--f-num);font-size:16px;color:var(--fg)}
 .trk{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
 .mix{font-family:var(--f-num);font-size:13px;color:var(--muted);direction:ltr;text-align:right;line-height:1.9}
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
@@ -224,7 +234,7 @@ svg.chart{width:100%;height:auto;display:block;min-width:320px}
 <p>11 جولة قصيرة، والحساسية <strong>تتغيّر بين الجولات دون أن نخبرك</strong>. هذا مقصود، العب بشكل طبيعي في كل جولة. الجولة الأولى إحماء لا تُحسب.</p>
 <p>في كل جولة: <strong>8 كرات ثابتة</strong>، أصبها <strong>بأسرع وأدق ما تستطيع</strong> كأنها رأس خصم، ثم <strong>كرة يمين ويسار</strong> 5 ثوانٍ، ثم <strong>دودج + كراوتش</strong> 8 ثوانٍ: خصم يتحرك ويجلس ويقوم، والشاشة تتحرك وحدها كأنك تعمل دودج وكراوتش أنت أيضاً. <strong>أبقِ الإيم على رأسه</strong>.</p>
 <p>المدة حوالي 5 دقائق. العب بجدية كأنك في مباراة، فالنتيجة من أدائك أنت.</p>
-<div class="actions"><button class="btn primary" id="startCam">جاهز</button><button class="btn ghost" data-home>رجوع</button></div>
+<div class="actions"><button class="btn primary" id="startCam">جاهز</button><button class="btn ghost" id="openLayout" data-back="#sCamBrief">اضبط الجويستك والكراوتش</button><button class="btn ghost" data-home>رجوع</button></div>
 </div>
 </section>
 <section class="screen" id="sGyroBrief" hidden>
@@ -257,6 +267,16 @@ svg.chart{width:100%;height:auto;display:block;min-width:320px}
 <div class="actions"><button class="btn ghost" id="skipGyro">تخطّي الجايرو</button></div>
 </div>
 </section>
+<div id="sLayout" hidden>
+<div class="lay">
+<div class="lay-head"><h3>الجويستك وزر الكراوتش</h3>
+<div class="toggles"><button class="chip" id="layMove" aria-pressed="true">حرّك الأزرار</button><button class="chip" id="layTry" aria-pressed="false">جرّب الدودج</button></div></div>
+<p id="layHint">اسحب الجويستك وزر الكراوتش إلى نفس مكانهما في ببجي عندك.</p>
+<div class="lay-row"><label for="jsSize">الحجم</label><input id="jsSize" type="range" min="8" max="20" step="1">
+<div class="meter"><span>انحراف الإبهام</span><b id="driftNow">—</b></div></div>
+<div class="actions"><button class="btn primary small" id="layDone">تم، ابدأ</button><button class="btn ghost small" id="layReset">الافتراضي</button></div>
+</div>
+</div>
 <section class="screen" id="sPhase" hidden><div class="card" id="phaseCard"></div></section>
 <section class="screen" id="sFinal" hidden><div class="card" id="finalCard"></div></section>
 <div id="loading"><b>معيار الكلوز</b><span id="loadMsg">تجهيز الساحة…</span></div>
@@ -732,11 +752,85 @@ xs[i]=x; cs[i]=c; }
 return {xs, cs};
 }
 const DSER = {enemy: moveSeries(DODGE.enemy), self: moveSeries(DODGE.self)};
+const LAYOUT_DEFAULT = {js:{x:.15, y:.70, r:.13}, cr:{x:.88, y:.74, r:.06}};
+S.layout = store.get('layout', null) || JSON.parse(JSON.stringify(LAYOUT_DEFAULT));
+const ctl = {active:false, editing:false, mode:'move', jsPtr:null, jx:0, jy:0, crouch:false, cLevel:0, selfX:0, selfV:0,
+drag:null, drift:{abs:0, signed:0, n:0}};
+const ctlPx = c => ({x:c.x*W, y:c.y*H, r:c.r*H});
+function resetCtl(){ ctl.jsPtr=null; ctl.jx=0; ctl.jy=0; ctl.crouch=false; ctl.cLevel=0; ctl.selfX=0; ctl.selfV=0; ctl.drift={abs:0, signed:0, n:0}; }
+function jsSet(e){
+const j=ctlPx(S.layout.js); let dx=e.clientX-j.x, dy=e.clientY-j.y; const d=Math.hypot(dx,dy);
+if(d>j.r){ dx*=j.r/d; dy*=j.r/d; }
+ctl.jx=dx/j.r; ctl.jy=dy/j.r;   // jy < 0 = thumb pushed up (forward)
+}
+hud.addEventListener('pointerdown', e=>{
+if(!ctl.active && !ctl.editing) return;
+const j=ctlPx(S.layout.js), c=ctlPx(S.layout.cr);
+const onJs = Math.hypot(e.clientX-j.x, e.clientY-j.y) <= j.r*1.6;
+const onCr = Math.hypot(e.clientX-c.x, e.clientY-c.y) <= c.r*1.5;
+if(ctl.editing && ctl.mode==='move'){
+if(onJs||onCr){ ctl.drag={id:e.pointerId, which:onJs?'js':'cr'}; e.stopImmediatePropagation(); }
+return;
+}
+if(onCr){ ctl.crouch=!ctl.crouch; e.stopImmediatePropagation(); return; }
+if(onJs && ctl.jsPtr===null){ ctl.jsPtr=e.pointerId; jsSet(e); try{hud.setPointerCapture(e.pointerId)}catch(_){} e.stopImmediatePropagation(); return; }
+}, {capture:true});
+hud.addEventListener('pointermove', e=>{
+if(ctl.drag && e.pointerId===ctl.drag.id){ const L=S.layout[ctl.drag.which]; L.x=Math.max(.05,Math.min(.95,e.clientX/W)); L.y=Math.max(.15,Math.min(.95,e.clientY/H)); return; }
+if(e.pointerId===ctl.jsPtr) jsSet(e);
+});
+const ctlUp = e=>{ if(ctl.drag && e.pointerId===ctl.drag.id){ store.set('layout', S.layout); ctl.drag=null; }
+if(e.pointerId===ctl.jsPtr){ ctl.jsPtr=null; ctl.jx=0; ctl.jy=0; } };
+hud.addEventListener('pointerup', ctlUp); hud.addEventListener('pointercancel', ctlUp);
+function stepSelf(dt){
+const target = Math.abs(ctl.jx)>0.12 ? ctl.jx*4.2 : 0;
+ctl.selfV += Math.max(-28*dt, Math.min(28*dt, target-ctl.selfV));
+ctl.selfX = Math.max(-3, Math.min(3, ctl.selfX + ctl.selfV*dt));
+ctl.cLevel += ((ctl.crouch?1:0) - ctl.cLevel) * Math.min(1, dt/.07);
+if(Math.abs(ctl.jx) > .35){ ctl.drift.abs += Math.abs(ctl.jy); ctl.drift.signed += ctl.jy; ctl.drift.n++; }
+camera.position.set(ctl.selfX, DODGE.eyeStand + (DODGE.eyeCrouch-DODGE.eyeStand)*ctl.cLevel, 0);
+}
+function drawControls(){
+if(!ctl.active && !ctl.editing) return;
+const j=ctlPx(S.layout.js), c=ctlPx(S.layout.cr);
+hx.save();
+hx.fillStyle='rgba(14,20,27,.28)'; hx.strokeStyle='rgba(255,255,255,.55)'; hx.lineWidth=2;
+hx.beginPath(); hx.arc(j.x,j.y,j.r,0,7); hx.fill(); hx.stroke();
+hx.strokeStyle='rgba(242,160,61,.55)'; hx.setLineDash([6,6]); hx.beginPath(); hx.moveTo(j.x-j.r,j.y); hx.lineTo(j.x+j.r,j.y); hx.stroke(); hx.setLineDash([]);
+const kx=j.x+ctl.jx*j.r, ky=j.y+ctl.jy*j.r, drifting = Math.abs(ctl.jx)>.35 && Math.abs(ctl.jy)>.35;
+hx.fillStyle = drifting ? 'rgba(236,101,89,.9)' : 'rgba(255,255,255,.85)';
+hx.beginPath(); hx.arc(kx,ky,j.r*.42,0,7); hx.fill();
+hx.fillStyle = ctl.crouch ? 'rgba(242,160,61,.92)' : 'rgba(14,20,27,.45)';
+hx.strokeStyle='rgba(255,255,255,.6)'; hx.beginPath(); hx.arc(c.x,c.y,c.r,0,7); hx.fill(); hx.stroke();
+hx.strokeStyle = ctl.crouch ? '#1d1305' : '#fff'; hx.lineWidth=3; hx.lineCap='round';
+const s=c.r*.5; hx.beginPath(); hx.arc(c.x, c.y-s*.9, s*.28, 0, 7); hx.stroke();
+hx.beginPath(); hx.moveTo(c.x, c.y-s*.6); hx.lineTo(c.x+s*.1, c.y+s*.1); hx.lineTo(c.x-s*.5, c.y+s*.35); hx.lineTo(c.x-s*.1, c.y+s*.9); hx.stroke();
+if(ctl.editing && ctl.mode==='move'){ hx.fillStyle='rgba(255,255,255,.8)'; hx.font='600 12px "IBM Plex Sans Arabic",sans-serif'; hx.textAlign='center';
+hx.fillText('اسحبني', j.x, j.y+j.r+18); hx.fillText('اسحبني', c.x, c.y+c.r+18); }
+hx.restore();
+}
+function driftStats(){ const d=ctl.drift; return d.n ? {abs:d.abs/d.n, signed:d.signed/d.n} : null; }
+let afterLayout=null;
+function setLayMode(m){ ctl.mode=m; $('#layMove').setAttribute('aria-pressed', m==='move'); $('#layTry').setAttribute('aria-pressed', m==='try');
+$('#layHint').textContent = m==='move' ? 'اسحب الجويستك وزر الكراوتش إلى نفس مكانهما في ببجي عندك.' : 'اعمل دودج يمين ويسار بإبهامك واضغط الكراوتش. الرقم يبين كم ينحرف إبهامك للأمام أو للخلف.';
+resetCtl(); }
+function openLayout(next){
+afterLayout=next||null; show(null); $('#hud').hidden=true; $('#sLayout').hidden=false;
+resetCtl(); ctl.editing=true; setLayMode('move'); running=false; inputMode='none';
+enemy.visible=true; placeDodge(0); const a=ballAngles(eHead.getWorldPosition(new THREE.Vector3())); view.yaw=a.yaw; view.pitch=a.pitch;
+$('#jsSize').value=Math.round(S.layout.js.r*100);
+}
+function closeLayout(){
+ctl.editing=false; $('#sLayout').hidden=true; enemy.visible=false; resetCtl(); camera.position.set(0, CFG.eye, 0);
+store.set('layout', S.layout); store.set('layoutDone', true); S.layoutDone=true;
+const n=afterLayout; afterLayout=null; if(n) n();
+}
+S.layoutDone = store.get('layoutDone', false);
+$('#jsSize').addEventListener('input', e=>{ S.layout.js.r = (+e.target.value)/100; store.set('layout', S.layout); });
 let dodge=null;
 function placeDodge(t){
 const i=Math.max(0, Math.min(DSER.enemy.xs.length-1, Math.round(t/.01)));
-const ex=DSER.enemy.xs[i], ec=DSER.enemy.cs[i], sx=DSER.self.xs[i], sc=DSER.self.cs[i];
-camera.position.set(sx, DODGE.eyeStand + (DODGE.eyeCrouch-DODGE.eyeStand)*sc, 0);
+const ex=DSER.enemy.xs[i], ec=DSER.enemy.cs[i];
 const headY = DODGE.standHead + (DODGE.crouchHead-DODGE.standHead)*ec;
 const legH = .8 - .35*ec, bodyH = headY - DODGE.headR - legH;
 enemy.position.set(ex, 0, -DODGE.dist);
@@ -749,14 +843,17 @@ function startDodge(){
 if(!running) return;
 row.visible=false; trackBall.visible=false; tRing.visible=false;
 enemy.visible=true; refreshShadows();
-const now=performance.now(); dodge={t0:now, samples:[]};
+const now=performance.now(); dodge={t0:now, last:now, samples:[]};
+resetCtl(); ctl.active=true; camera.position.set(0, CFG.eye, 0);
 const head=placeDodge(0), a=ballAngles(head); view.yaw=a.yaw; view.pitch=a.pitch;
 $('#hudPhase').textContent = (sweep ? sweepLabel()+' · ' : '') + 'دودج + كراوتش';
 $('#hudCount').textContent='0'; $('#hudTotal').textContent=DODGE.secs; $('#hudVerdict').textContent='';
-const bn=$('#banner'); bn.textContent='الخصم يتحرك ويجلس، وأنت كذلك. أبقِ الإيم على الرأس'; bn.hidden=false;
+const bn=$('#banner'); bn.textContent='اعمل دودج بالجويستك وكراوتش بالزر، وأبقِ الإيم على رأس الخصم'; bn.hidden=false;
 }
 function updateDodge(now){
-const m=(now-dodge.t0)/1000 - DODGE.lead;
+const dt=Math.min(.05,(now-dodge.last)/1000); dodge.last=now;
+stepSelf(dt);
+const m=(now-dodge.t0)/1000 - DODGE.lead - .6;   // a little extra lead so the thumbs can settle
 const head=placeDodge(Math.max(0,m));
 if(m<0) return;
 $('#banner').hidden = m > .7;
@@ -768,13 +865,14 @@ dodge.samples.push({t:m, g});
 $('#hudCount').textContent = Math.min(DODGE.secs, Math.floor(m));
 if(m >= DODGE.secs) finishDodge();
 }
-function endDodgeScene(){ dodge=null; enemy.visible=false; camera.position.set(0, CFG.eye, 0); $('#banner').hidden=true; }
+function endDodgeScene(){ dodge=null; enemy.visible=false; ctl.active=false; resetCtl(); camera.position.set(0, CFG.eye, 0); $('#banner').hidden=true; }
 function finishDodge(){
 const segs=[]; let cur=null;
 for(const s of dodge.samples){ if(s.t<.3) continue; const k=Math.floor(s.t/.5); if(!cur||cur.k!==k){ cur={k,sum:0,n:0}; segs.push(cur); } cur.sum+=s.g; cur.n++; }
 const res = segs.filter(x=>x.n).map(x=>x.sum/x.n);
+const drift = driftStats();
 endDodgeScene(); playHit();
-if(sweep){ sweep.cur.dodge = res; spawnTimer=setTimeout(endBlock, 300); }
+if(sweep){ sweep.cur.dodge = res; sweep.cur.drift = drift; spawnTimer=setTimeout(endBlock, 300); }
 }
 let sweep = null;
 const shuffle = a => { a=[...a]; for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
@@ -868,7 +966,9 @@ const gain = pk.fit ? (predict(pk.x)/predict(0) - 1) : 0;
 const levels = {}; blocks.forEach((b,i)=>{ const L=levels[b.sens]=levels[b.sens]||{sens:b.sens, scores:[], tp:[], h:[], v:[], d:[]};
 const m=blockMetrics(b); L.scores.push(ys[i]); L.tp.push(m.tp); if(m.h!=null) L.h.push(m.h); if(m.v!=null) L.v.push(m.v); if(m.d!=null) L.d.push(m.d); });
 const table = Object.values(levels).sort((a,b)=>a.sens-b.sens).map(L=>({sens:L.sens, score:mean(L.scores), tp:mean(L.tp), h:L.h.length?mean(L.h):null, v:L.v.length?mean(L.v):null, d:L.d.length?mean(L.d):null}));
-return {kind, anchor, rec, lo:Math.min(lo,rec), hi:Math.max(hi,rec), edge:pk.edge, fit:pk.fit, gain, xs, ys, table, blocks};
+const dr = blocks.map(b=>b.drift).filter(Boolean);
+const drift = dr.length ? {abs:mean(dr.map(d=>d.abs)), signed:mean(dr.map(d=>d.signed))} : null;
+return {kind, anchor, rec, lo:Math.min(lo,rec), hi:Math.max(hi,rec), edge:pk.edge, fit:pk.fit, gain, xs, ys, table, blocks, drift};
 }
 function endSweep(){
 const sw=sweep, kind=sw.kind, all = sw.prev.concat(sw.blocks);
@@ -895,6 +995,15 @@ o+=`<line x1="${X(r.rec)}" x2="${X(r.rec)}" y1="${pt}" y2="${h-pb}" stroke="${C.
 [...new Set(sx.concat([r.rec]))].sort((a,b)=>a-b).forEach(s=>{ o+=`<text x="${X(s)}" y="${h-10}" fill="${s===r.rec?C.accent:C.muted}" font-size="11" text-anchor="middle" font-family="JetBrains Mono,monospace">${s}</text>`; });
 return o+`</svg>`;
 }
+function driftNote(d){
+if(!d) return '';
+const pct=Math.round(d.abs*100), dir = d.signed < -0.05 ? 'للأمام' : d.signed > 0.05 ? 'للخلف' : 'للأمام والخلف';
+if(pct <= 12) return `<div class="note">جويستك ممتاز: إبهامك ينحرف ${pct}% فقط أثناء الدودج، فحركتك يمين ويسار نظيفة.</div>`;
+const tip = pct > 25
+? 'في ببجي هذا يجعلك تمشي <strong>مائلاً</strong> بدل الدودج الجانبي، فيتغيّر بعدك عن الخصم ويهرب الإيم. جرّب <strong>تكبير الجويستك</strong> من إعدادات التخطيط في اللعبة، أو حرّك إبهامك على خط أفقي من منتصفه تماماً.'
+: 'انحراف متوسط. في الدودج السريع قد يجعلك تميل قليلاً. حاول أن تبقي إبهامك على خط أفقي من منتصف الجويستك.';
+return `<div class="note ${pct>25?'bad':'warn'}"><strong>إبهامك على الجويستك ينحرف ${dir} بنسبة ${pct}%</strong> وأنت تعمل دودج. ${tip}</div>`;
+}
 function sweepHTML(kind){
 const r=S.best[kind], name = kind==='cam'?'الكاميرا':'الجايرو';
 const nextBtn = kind==='cam' && !S.gyroOnly ? `<button class="btn primary" id="toGyro">المرحلة 2: الجايرو</button>` : `<button class="btn primary" id="toFinal">النتيجة النهائية</button>`;
@@ -919,6 +1028,7 @@ ${gainPct>0 && Math.abs(diff)>2 ? `<p style="font-size:13px">تحسّن متوق
 </div>
 ${r.edge ? `<div class="note warn">أفضل أداء لك كان عند طرف المدى الذي جرّبناه (${r.rec}%)، فقد تكون حساسيتك المثالية أبعد قليلاً. وسّع البحث حول هذا الرقم لتتأكد.</div>`:''}
 ${(r.hi-r.lo) > Math.max(8, r.rec*0.08) ? `<div class="note warn">النطاق واسع، أي أن الفرق بين الحساسيات في أدائك صغير أو أن نتائجك تذبذبت. جولة التدقيق تضيّقه.</div>`:''}
+${driftNote(r.drift)}
 ${!S.calibrated[kind]?`<div class="note warn">لم تُدخل قياس البوصلة، فسرعة الالتفاف في الاختبار تقديرية. أدخله في البداية ليطابق الاختبار لعبتك.</div>`:''}
 <div><h3>منحنى أدائك</h3>
 <div class="legend" style="margin:6px 0"><span style="--c:${C.fg}">جولة</span><span style="--c:${C.steel}">المنحنى</span><span style="--c:${C.accent}">الأفضل ونطاق الدقة</span><span style="--c:${C.muted}">حساسيتك الحالية</span></div>
@@ -1320,11 +1430,16 @@ switch(b.id){
 case 'goCam': readInputs(); S.gyroOnly=false; S.results={cam:null,gyro:null}; S.checks={cam:null,gyro:null}; S.conv={cam:null,gyro:null}; S.best={cam:null,gyro:null}; goLandscape(); show('#sCamBrief'); break;
 case 'goGyroOnly': readInputs(); S.gyroOnly=true; S.results={cam:null,gyro:null}; S.checks={cam:null,gyro:null}; S.conv={cam:null,gyro:null}; S.best={cam:null,gyro:null}; goLandscape(); show('#sGyroBrief'); break;
 case 'deskPreview': S.preview=true; show('#sHome'); break;
-case 'startCam': startSweep('cam'); break;
+case 'startCam': S.layoutDone ? startSweep('cam') : openLayout(()=>startSweep('cam')); break;
+case 'layDone': closeLayout(); break;
+case 'layMove': setLayMode('move'); break;
+case 'layTry': setLayMode('try'); break;
+case 'layReset': S.layout=JSON.parse(JSON.stringify(LAYOUT_DEFAULT)); $('#jsSize').value=Math.round(S.layout.js.r*100); store.set('layout',S.layout); break;
+case 'openLayout': openLayout(()=>show(b.dataset.back||'#sCamBrief')); break;
 case 'toGyro': show('#sGyroBrief'); break;
 case 'enableGyro': enableGyro(); break;
 case 'recal': startCal(); break;
-case 'startGyro': startSweep('gyro'); break;
+case 'startGyro': S.layoutDone ? startSweep('gyro') : openLayout(()=>startSweep('gyro')); break;
 case 'skipGyro': case 'toFinal': toFinal(); break;
 case 'quit': stopPhase(); show('#sHome'); break;
 case 'again': show('#sHome'); break;
@@ -1368,6 +1483,7 @@ hx.save(); hx.lineCap='round';
 const xh=()=>{ const a=6,b=15; hx.beginPath(); hx.moveTo(cx-b,cy);hx.lineTo(cx-a,cy);hx.moveTo(cx+a,cy);hx.lineTo(cx+b,cy);hx.moveTo(cx,cy-b);hx.lineTo(cx,cy-a);hx.moveTo(cx,cy+a);hx.lineTo(cx,cy+b);hx.stroke(); };
 hx.strokeStyle='rgba(0,0,0,.5)'; hx.lineWidth=4; xh(); hx.strokeStyle='#f5f8fb'; hx.lineWidth=2; xh();
 hx.fillStyle='#ff3b2f'; hx.beginPath(); hx.arc(cx,cy,2.4,0,7); hx.fill(); hx.restore();
+drawControls();
 }
 let lastT=performance.now(), prevYaw=0, prevPitch=0, sway={x:0,y:0}, idleYaw=0;
 function frame(now){
@@ -1375,7 +1491,13 @@ const dt=Math.min(.05,(now-lastT)/1000); lastT=now;
 if(running && trial) sampleTrial(now, false);
 if(running && track) updateTracking(now);
 if(running && dodge) updateDodge(now);
-if(!running){ idleYaw += dt*4; view.yaw = idleYaw; view.pitch += (-2-view.pitch)*dt; }
+if(ctl.editing){
+stepSelf(dt);
+const a=ballAngles(eHead.getWorldPosition(new THREE.Vector3())); view.yaw=a.yaw; view.pitch=a.pitch;
+const d=driftStats(); $('#driftNow').textContent = d ? Math.round(d.abs*100)+'%' : '—';
+$('#driftNow').style.color = !d ? C.fg : d.abs>.25 ? C.bad : d.abs>.12 ? C.accent : C.good;
+}
+else if(!running){ idleYaw += dt*4; view.yaw = idleYaw; view.pitch += (-2-view.pitch)*dt; }
 applyView();
 const vy = wrap(view.yaw-prevYaw)/Math.max(dt,1e-3), vp=(view.pitch-prevPitch)/Math.max(dt,1e-3);
 prevYaw=view.yaw; prevPitch=view.pitch;
@@ -1398,7 +1520,7 @@ renderer.compile(scene, camera);
 row.visible=false; tRing.visible=false; burstGroup.visible=false; balls.forEach(b=>b.mesh.material=tMatIdle);
 refreshShadows();
 requestAnimationFrame(t=>{ lastT=t; frame(t); $('#loading').hidden=true; show(isTouch ? '#sHome' : '#sDesk'); });
-window.__miyar = { startDodge, get dodge(){ return dodge; }, analyseSweep, startSweep, get sweep(){ return sweep; }, sweepHTML, recordRound, newConv, convergeHTML, onMotion, analyseTrack, combineTracking, startTracking, get track(){ return track; }, get trackRes(){ return trackRes; }, get cal(){ return cal; }, get trials(){ return trials; }, get target(){ return target; }, view, S, analyse, endPhase, startPhase, renderer };
+window.__miyar = { ctl, openLayout, closeLayout, startDodge, get dodge(){ return dodge; }, analyseSweep, startSweep, get sweep(){ return sweep; }, sweepHTML, recordRound, newConv, convergeHTML, onMotion, analyseTrack, combineTracking, startTracking, get track(){ return track; }, get trackRes(){ return trackRes; }, get cal(){ return cal; }, get trials(){ return trials; }, get target(){ return target; }, view, S, analyse, endPhase, startPhase, renderer };
 })();
 </script>
 </body>
