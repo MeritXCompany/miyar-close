@@ -161,19 +161,63 @@ svg.chart{width:100%;height:auto;display:block;min-width:320px}
 <label for="inDevice">جهازك</label>
 <div class="inp"><select id="inDevice">
 <optgroup label="آيفون">
-<option value="iphone-67">iPhone 6.7–6.9 إنش · 15/16 Pro Max · 15/16 Plus · 14 Pro Max</option>
-<option value="iphone-61">iPhone 6.1–6.3 إنش · 15/16 · 15/16 Pro · 14 · 13</option>
-<option value="iphone-mini">iPhone mini · 5.4 إنش</option>
-<option value="iphone-old">iPhone أقدم · SE · 8 · X</option>
+<option value="iphone-16pm">iPhone 16 Pro Max · 6.9 إنش</option>
+<option value="iphone-67">iPhone 15 Pro Max · 15 Plus · 16 Plus · 14 Pro Max · 6.7 إنش</option>
+<option value="iphone-pm12">iPhone 14 Plus · 13 Pro Max · 12 Pro Max · 6.7 إنش</option>
+<option value="iphone-16p">iPhone 16 Pro · 6.3 إنش</option>
+<option value="iphone-61">iPhone 16 · 15 · 15 Pro · 14 Pro · 6.1 إنش</option>
+<option value="iphone-61b">iPhone 14 · 13 · 13 Pro · 12 · 12 Pro · 6.1 إنش</option>
+<option value="iphone-11">iPhone 11 · XR · 11 Pro Max · XS Max</option>
+<option value="iphone-mini">iPhone 13 mini · 12 mini · 11 Pro · X · XS</option>
+<option value="iphone-se">iPhone SE · 8 · 7</option>
 </optgroup>
 <optgroup label="آيباد">
-<option value="ipad-13">iPad Pro / Air · 12.9–13 إنش</option>
-<option value="ipad-11">iPad Pro / Air 11 إنش · iPad عادي</option>
-<option value="ipad-mini">iPad mini</option>
+<option value="ipad-13">iPad Pro 13 · 12.9 · iPad Air 13</option>
+<option value="ipad-11">iPad Pro 11</option>
+<option value="ipad-air">iPad Air 11 · 10.9 · iPad 10 · 11</option>
+<option value="ipad-9">iPad 9 · 8 · 10.2 إنش</option>
+<option value="ipad-mini">iPad mini 6 · 7</option>
 </optgroup>
-<optgroup label="أندرويد">
-<option value="android-phone">هاتف أندرويد</option>
-<option value="android-tab">تابلت أندرويد</option>
+<optgroup label="سامسونج">
+<option value="s25u">Galaxy S25 Ultra</option>
+<option value="s24u">Galaxy S24 Ultra</option>
+<option value="s23u">Galaxy S23 Ultra · S22 Ultra</option>
+<option value="s25">Galaxy S25 · S25+ · S25 Edge</option>
+<option value="s24">Galaxy S24 · S24+ · S24 FE</option>
+<option value="s23">Galaxy S23 · S23+ · S23 FE · S22</option>
+<option value="a55">Galaxy A55 · A56 · A54</option>
+<option value="a35">Galaxy A35 · A36 · A34</option>
+<option value="a15">Galaxy A15 · A16 · A25 · A26 · A05</option>
+<option value="zfold">Galaxy Z Fold · Z Flip</option>
+<option value="tabs">Galaxy Tab S9 · S10 · S8</option>
+<option value="taba">Galaxy Tab A9 · A8</option>
+</optgroup>
+<optgroup label="شاومي · ريدمي · بوكو">
+<option value="x14">Xiaomi 15 · 14 · 14T</option>
+<option value="x13">Xiaomi 13 · 13T · 12</option>
+<option value="rn14">Redmi Note 14 · 14 Pro</option>
+<option value="rn13">Redmi Note 13 · 13 Pro</option>
+<option value="rn12">Redmi Note 12 · 12 Pro</option>
+<option value="redmi">Redmi 13 · 13C · 14C · 12</option>
+<option value="pocof">POCO F7 · F6 · F5</option>
+<option value="pocox">POCO X7 · X6 · X5 Pro</option>
+<option value="xpad">Xiaomi Pad 7 · Pad 6 · Redmi Pad</option>
+</optgroup>
+<optgroup label="هواتف ألعاب">
+<option value="rog">ASUS ROG Phone 9 · 8 · 7</option>
+<option value="redmagic">RedMagic 10 Pro · 9 Pro</option>
+<option value="blackshark">Black Shark 5 · 4</option>
+</optgroup>
+<optgroup label="شركات أخرى">
+<option value="oneplus">OnePlus 13 · 12 · Nord</option>
+<option value="pixel">Google Pixel 9 · 8</option>
+<option value="tecno">Tecno Camon · Pova · Spark</option>
+<option value="infinix">Infinix GT 20 · Hot · Note</option>
+<option value="realme">Realme GT · 13 · 12</option>
+<option value="huawei">Huawei · Honor</option>
+<option value="oppo">Oppo · Vivo</option>
+<option value="android-phone">هاتف أندرويد آخر</option>
+<option value="android-tab">تابلت أندرويد آخر</option>
 </optgroup>
 </select></div>
 <small id="devHint">اكتشفنا جهازك من مقاس الشاشة، غيّره إن كان خطأ.</small>
@@ -309,15 +353,42 @@ const isIPhone = /iPhone|iPod/.test(UA);
 const isTouch = navigator.maxTouchPoints > 0 || matchMedia('(pointer:coarse)').matches;
 const standalone = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
 function detectDevice(){
-const a=Math.min(screen.width,screen.height), b=Math.max(screen.width,screen.height);  // CSS px, orientation-free
-if(isIPhone){ if(b>=926) return 'iphone-67'; if(b>=844) return 'iphone-61'; if(b>=812 && a<=375) return 'iphone-mini'; return 'iphone-old'; }
-if(isIPad){ if(b>=1366) return 'ipad-13'; if(a<=744) return 'ipad-mini'; return 'ipad-11'; }
+// iPhone / iPad: exact CSS screen sizes (orientation-free)
+const a=Math.min(screen.width,screen.height), b=Math.max(screen.width,screen.height);
+if(isIPhone){
+if(b>=956) return 'iphone-16pm'; if(b>=932) return 'iphone-67'; if(b>=926) return 'iphone-pm12';
+if(b>=896) return 'iphone-11'; if(b>=874) return 'iphone-16p'; if(b>=852) return 'iphone-61';
+if(b>=844) return 'iphone-61b'; if(b>=812) return 'iphone-mini'; return 'iphone-se'; }
+if(isIPad){ if(b>=1366) return 'ipad-13'; if(b>=1194) return 'ipad-11'; if(b>=1180) return 'ipad-air'; if(a<=744) return 'ipad-mini'; return 'ipad-9'; }
 if(/Android/.test(UA)) return a>=600 ? 'android-tab' : 'android-phone';
 return null;
+}
+// Android: the phone's model code (e.g. SM-S928B = Galaxy S24 Ultra) from Chrome, or from the user agent
+const MODEL_MAP = [
+[/^SM-S938/,'s25u'],[/^SM-S93[0-7]/,'s25'],[/^SM-S928/,'s24u'],[/^SM-S92[0-7]|^SM-S721/,'s24'],
+[/^SM-S918|^SM-S908/,'s23u'],[/^SM-S91[0-7]|^SM-S711|^SM-S90[0-7]/,'s23'],
+[/^SM-A5[456]/,'a55'],[/^SM-A3[456]/,'a35'],[/^SM-A(1[56]|2[56]|05)/,'a15'],[/^SM-F[79]/,'zfold'],
+[/^SM-X(7|8|9)/,'tabs'],[/^SM-(X1|X2|T2)/,'taba'],
+[/Pixel/i,'pixel'],[/^ASUS_AI|ROG/i,'rog'],[/^NX7/i,'redmagic'],[/SHARK/i,'blackshark'],
+[/^(CPH25|PJ|OnePlus)/i,'oneplus'],[/^(TECNO|Tecno)/,'tecno'],[/^Infinix/i,'infinix'],[/^RMX/i,'realme'],
+[/POCO/i,'pocox'],[/Redmi Note 13/i,'rn13'],[/Redmi Note 12/i,'rn12'],[/Redmi/i,'redmi']
+];
+let detectedModel='';
+function mapModel(m){ for(const [re,id] of MODEL_MAP) if(re.test(m)) return id; return null; }
+function applyModel(m){
+if(!m) return; detectedModel=m; const id=mapModel(m);
+if(id && !store.get('device', null)){ $('#inDevice').value=id; }
+$('#devHint').textContent = id ? `اكتشفنا جهازك (${m})، غيّره إن كان خطأ.` : `رمز جهازك: ${m}. اختر جهازك من القائمة.`;
+}
+if(/Android/.test(UA)){
+if(navigator.userAgentData && navigator.userAgentData.getHighEntropyValues){
+navigator.userAgentData.getHighEntropyValues(['model']).then(v=>applyModel(v.model)).catch(()=>{});
+} else { const mm=UA.match(/Android [\d.]+; ([^;)]+?)(?: Build|\))/); if(mm && mm[1]!=='K') applyModel(mm[1].trim()); }
 }
 const detected = detectDevice();
 S.device = store.get('device', null) || detected || 'iphone-67';
 $('#inDevice').value = S.device;
+if(!$('#inDevice').value) $('#inDevice').value = detected || 'iphone-67';   // an older saved device id
 $('#devHint').textContent = detected ? 'اكتشفنا جهازك من مقاس الشاشة، غيّره إن كان خطأ.' : 'اختر جهازك الذي تلعب عليه.';
 $('#iosNote').hidden = !((isIPhone) && !standalone);
 const deviceLabel = () => { const o=$('#inDevice').selectedOptions[0]; return o ? o.textContent.split('·')[0].trim() + (o.textContent.includes('·') ? ' · ' + o.textContent.split('·')[1].trim() : '') : ''; };
