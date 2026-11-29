@@ -67,6 +67,9 @@ p strong{color:var(--fg);font-weight:600}
 .btn.ghost{background:transparent;color:var(--fg);border:1px solid var(--line)}
 .btn.ghost:hover{border-color:var(--steel)}
 .btn.small{padding:8px 14px;font-size:14px}
+details.adv{border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+details.adv summary{cursor:pointer;color:var(--muted);font-size:13.5px}
+details.adv[open]{display:flex;flex-direction:column;gap:10px}
 .note{font-size:13px;color:var(--muted);border-inline-start:3px solid var(--line);padding-inline-start:10px;line-height:1.75}
 .note.warn{border-color:var(--accent);color:var(--fg)}
 .note.bad{border-color:var(--bad);color:var(--fg)}
@@ -186,8 +189,8 @@ svg.chart{width:100%;height:auto;display:block;min-width:320px}
 <small>الإعدادات ← الحساسية ← الجايرو</small>
 </div>
 </div>
-<h3>مطابقة الاختبار مع لعبتك (مهم للدقة)</h3>
-<p style="font-size:14px">حتى يكون الحساب صحيحاً يجب أن يلتفت الاختبار تماماً مثل لعبتك. ادخل ساحة التدريب في ببجي وانظر إلى <strong>البوصلة أعلى الشاشة</strong>:</p>
+<details class="adv"><summary>متقدّم: قياس البوصلة (اختياري)</summary>
+<p style="font-size:13.5px">سرعة الالتفاف في الاختبار <strong>مضبوطة مسبقاً على ببجي</strong>، فلا تحتاج قياس شيء. أدخل قياسك هنا فقط إن كان جهازك مختلفاً جداً عن الآيفون 6.7 إنش. للقياس: ادخل ساحة التدريب وانظر إلى <strong>البوصلة أعلى الشاشة</strong>:</p>
 <div class="fields">
 <div class="field">
 <label for="inSwipe">كم درجة تلتف بسحبة من طرف الشاشة إلى الطرف الآخر؟</label>
@@ -200,9 +203,10 @@ svg.chart{width:100%;height:auto;display:block;min-width:320px}
 <small>والجايرو مفعّل: وجّه الهاتف أمامك، ثم أدر جسمك والهاتف حتى تواجه الجدار الجانبي، واقرأ فرق البوصلة.</small>
 </div>
 </div>
-<div class="note warn">قبل القياس: إن كان في إعدادات لعبتك أي خيار لتسارع التصويب أو تسارع السحب، أطفئه. الاختبار يلتف بسرعة ثابتة مثل السحب بدون تسارع، والتسارع يجعل قياس البوصلة يتغيّر حسب سرعة سحبتك.</div>
+<div class="note warn">قبل القياس: إن كان في إعدادات لعبتك أي خيار لتسارع التصويب أو تسارع السحب، أطفئه.</div>
+</details>
 <div class="note warn" id="iosNote" hidden>على الآيفون، Safari لا يفتح الصفحة بملء الشاشة. اضغط زر المشاركة ثم «إضافة إلى الشاشة الرئيسية»، وافتح الأداة من أيقونتها لتعمل كتطبيق بملء الشاشة بدون أشرطة.</div>
-<div class="note" id="calNote">إن تركت الحقلين فارغين نستخدم تقديراً تقريبياً، وتكون النتيجة أقل دقة. أمسك الهاتف بالعرض كما تمسكه في المباراة، وبنفس عدد الأصابع.</div>
+<div class="note" id="calNote">أمسك الهاتف بالعرض كما تمسكه في المباراة، وبنفس عدد الأصابع.</div>
 <div class="actions">
 <button class="btn primary" id="goCam">ابدأ المرحلة 1</button>
 <button class="btn ghost" id="goGyroOnly">الجايرو فقط</button>
@@ -279,8 +283,8 @@ trials: 20, warmup: 3, checkTrials: 12,
 convStep: 10, convTolPct: .03, convTolMin: 2, convStreak: 2, convMax: 8,
 sweep: { levels:[.85,.92,1,1.08,1.15], fine:[.96,1,1.04], flicks:8, warm:1, trackSecs:5, boot:400,
 wFlick:.6, wH:.25, wV:.15 },
-camDegPerWidth: 170,
-gyroRatio: 1.0,
+camDegPerWidth: 450,
+gyroRatio: 0.6375,
 hFov: 90, eye: 1.7,
 ballCount: 4, ballR: 0.3, ballGap: 0.9, rowDist: 10, ballY: 1.45,
 dwell: 160, timeout: 5000,   // aim must rest on the ball this long (no visible counter)
@@ -298,7 +302,7 @@ gmap: store.get('gmap', null),   // learned gyro axes for this phone (see calibr
 phase:null, check:false, gyroOnly:false,
 results:{cam:null, gyro:null}, checks:{cam:null, gyro:null}, conv:{cam:null, gyro:null}, best:{cam:null, gyro:null}
 };
-$('#inCam').value=S.cam; $('#inGyro').value=S.gyro; $('#inSwipe').value=S.swipeIn; $('#inGyro90').value=S.gyro90In;
+$('#inCam').value=S.cam; $('#inGyro').value=S.gyro;   // compass fields start empty: built-in values unless re-measured
 const UA = navigator.userAgent;
 const isIPad = /iPad/.test(UA) || (/Macintosh/.test(UA) && navigator.maxTouchPoints > 1);
 const isIPhone = /iPhone|iPod/.test(UA);
@@ -1195,7 +1199,7 @@ const sw=+$('#inSwipe').value, g9=+$('#inGyro90').value;
 S.swipeIn = sw>0 ? sw : ''; S.gyro90In = g9>0 ? g9 : '';
 S.camDeg100 = sw>0 ? sw*100/S.cam : CFG.camDegPerWidth;
 S.gyroRatio100 = g9>0 ? (g9/90)*100/S.gyro : CFG.gyroRatio;
-S.calibrated = {cam: sw>0, gyro: g9>0};
+S.calibrated = {cam: true, gyro: true};   // built-in PUBG values; the compass fields only override them
 ['swipeIn','gyro90In','camDeg100','gyroRatio100','calibrated'].forEach(k=>store.set(k,S[k]));
 }
 function goLandscape(){
