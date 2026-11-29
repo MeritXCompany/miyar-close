@@ -92,19 +92,6 @@ padding:max(10px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 
 #banner{position:fixed;left:50%;bottom:calc(10% + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:4;pointer-events:none;max-width:min(520px,calc(100% - 32px));
 background:rgba(14,20,27,.82);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:8px 16px;
 font-family:var(--f-display);font-weight:700;font-size:16px;text-align:center;text-wrap:balance}
-#sFinder{position:fixed;top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:6;width:min(460px,calc(100% - 32px))}
-#sFinder .lay{background:rgba(20,29,39,.92);border:1px solid var(--line);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:6px}
-#sFinder p{font-size:13px;line-height:1.6}
-#sLayout{position:fixed;top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:6;width:min(460px,calc(100% - 32px))}
-#sLayout .lay{background:rgba(20,29,39,.92);border:1px solid var(--line);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:6px}
-.lay-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
-#sLayout .chip{padding:5px 11px;font-size:13px}
-#sLayout .btn.small{padding:7px 14px}
-#sLayout p{font-size:13px;line-height:1.6}
-.lay-row{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted)}
-.lay-row input{flex:1;accent-color:var(--accent)}
-.meter{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;color:var(--muted);background:var(--bg);border-radius:8px;padding:4px 10px;flex:none}
-.meter b{font-family:var(--f-body);font-weight:700;font-size:15px;color:var(--fg);direction:rtl;unicode-bidi:isolate;white-space:nowrap}
 .trk{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
 .mix{font-family:var(--f-num);font-size:13px;color:var(--muted);direction:ltr;text-align:right;line-height:1.9}
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
@@ -162,7 +149,7 @@ svg.chart{width:100%;height:auto;display:block;min-width:320px}
 <h1>معيار الكلوز</h1>
 <p>لا نخمّن حساسيتك من نظرية. نجرّبك <strong>بعدة حساسيات حول حساسيتك الحالية</strong> وأنت لا تعرف أيها، ونقيس أين <strong>تصيب أسرع وأدق وتتبع أفضل</strong>، ثم نأخذ <strong>قمة منحنى أدائك</strong>. الاختبار بدون رمي.</p>
 <div class="steps">
-<div class="step"><span class="tag">المرحلة 1</span><h3>الكاميرا بالإصبع</h3><p>11 جولة قصيرة (حوالي 5 دقائق): 8 كرات ثابتة، ثم كرة يمين ويسار، ثم <strong>خصم يعمل دودج وكراوتش وأنت كذلك</strong>.</p></div>
+<div class="step"><span class="tag">المرحلة 1</span><h3>الكاميرا بالإصبع</h3><p>11 جولة قصيرة (حوالي 4 دقائق): 8 كرات ثابتة ثم كرة يمين ويسار وكرة فوق وتحت.</p></div>
 <div class="step"><span class="tag">المرحلة 2</span><h3>الجايرو بالجهاز</h3><p>نفس الجولات، بتحريك الهاتف نفسه والسحب معطّل.</p></div>
 <div class="step"><span class="tag">التدقيق</span><h3>بالملّي</h3><p>6 جولات بحساسيات قريبة جداً حول أفضل رقم، لتضييق النطاق.</p></div>
 </div>
@@ -219,7 +206,6 @@ svg.chart{width:100%;height:auto;display:block;min-width:320px}
 <div class="actions">
 <button class="btn primary" id="goCam">ابدأ المرحلة 1</button>
 <button class="btn ghost" id="goGyroOnly">الجايرو فقط</button>
-<button class="btn ghost" id="goFight">اختبار الدودج والضرب</button>
 </div>
 </div>
 </section>
@@ -231,37 +217,14 @@ svg.chart{width:100%;height:auto;display:block;min-width:320px}
 <div class="actions"><button class="btn ghost" id="deskPreview">معاينة الشكل فقط</button></div>
 </div>
 </section>
-<section class="screen" id="sFight" hidden>
-<div class="card">
-<div class="eyebrow">اختبار منفصل · النتيجة لـ TPP</div>
-<h2>الدودج والضرب</h2>
-<p>خصم <strong>ثابت</strong> أمامك على 8 أمتار. تعمل <strong>دودج</strong> بالجويستك و<strong>كراوتش</strong> بالزر، وتضغط <strong>زر الإطلاق</strong> وتضرب على رأسه. السلاح يرتد مع كل طلقة مثل الرشّة. 11 جولة × 10 ثوانٍ، والحساسية تتغيّر بين الجولات دون أن نخبرك، والفائزة هي التي تجيب فيها <strong>أكثر هدات</strong>.</p>
-<div class="note">لأنك تضرب، فهذا الاختبار يقيس <strong>حساسية ADS (وأنت ترمي) · بدون سكوب · TPP</strong>، لا حساسية الكاميرا. الاختبار يعرض المشهد من عينيك ليكون التصويب أوضح، والالتفاف نفسه مثل TPP.</div>
-<div class="fields">
-<div class="field"><label for="inJsPct">حجم الجويستك في ببجي (إعدادات التخطيط)</label>
-<div class="inp"><input id="inJsPct" type="number" inputmode="numeric" min="30" max="200" value="100"><span class="unit">%</span></div></div>
-<div class="field"><label for="inAdsCam">حساسية ADS بدون سكوب TPP · بالإصبع</label>
-<div class="inp"><input id="inAdsCam" type="number" inputmode="numeric" min="1" max="300" value="100"><span class="unit">%</span></div></div>
-<div class="field"><label for="inAdsGyro">حساسية جايرو ADS بدون سكوب TPP</label>
-<div class="inp"><input id="inAdsGyro" type="number" inputmode="numeric" min="1" max="400" value="300"><span class="unit">%</span></div></div>
-</div>
-<div class="actions">
-<button class="btn primary" id="fightCam">ابدأ بالإصبع</button>
-<button class="btn primary" id="fightGyro">ابدأ بالجايرو</button>
-<button class="btn ghost" id="openLayout2">مكان الأزرار</button>
-<button class="btn ghost" id="jsFind">اكتشف أفضل مكان للجويستك</button>
-<button class="btn ghost" data-home>رجوع</button>
-</div>
-</div>
-</section>
 <section class="screen" id="sCamBrief" hidden>
 <div class="card">
 <div class="eyebrow">المرحلة 1 من 2</div>
 <h2>الكاميرا بالإصبع</h2>
 <p>11 جولة قصيرة، والحساسية <strong>تتغيّر بين الجولات دون أن نخبرك</strong>. هذا مقصود، العب بشكل طبيعي في كل جولة. الجولة الأولى إحماء لا تُحسب.</p>
-<p>في كل جولة: <strong>8 كرات ثابتة</strong>، أصبها <strong>بأسرع وأدق ما تستطيع</strong> كأنها رأس خصم، ثم <strong>كرة يمين ويسار</strong> 5 ثوانٍ، ثم <strong>دودج + كراوتش</strong> 8 ثوانٍ: خصم يتحرك ويجلس ويقوم، والشاشة تتحرك وحدها كأنك تعمل دودج وكراوتش أنت أيضاً. <strong>أبقِ الإيم على رأسه</strong>.</p>
-<p>المدة حوالي 5 دقائق. العب بجدية كأنك في مباراة، فالنتيجة من أدائك أنت.</p>
-<div class="actions"><button class="btn primary" id="startCam">جاهز</button><button class="btn ghost" id="openLayout" data-back="#sCamBrief">اضبط الجويستك والكراوتش</button><button class="btn ghost" data-home>رجوع</button></div>
+<p>في كل جولة: <strong>8 كرات ثابتة</strong>، أصبها <strong>بأسرع وأدق ما تستطيع</strong> كأنها رأس خصم، ثم <strong>كرة يمين ويسار</strong> و<strong>كرة فوق وتحت</strong> لمدة 5 ثوانٍ لكل واحدة، أبقِ الإيم عليها.</p>
+<p>المدة حوالي 4 دقائق. العب بجدية كأنك في مباراة، فالنتيجة من أدائك أنت.</p>
+<div class="actions"><button class="btn primary" id="startCam">جاهز</button><button class="btn ghost" data-home>رجوع</button></div>
 </div>
 </section>
 <section class="screen" id="sGyroBrief" hidden>
@@ -294,23 +257,6 @@ svg.chart{width:100%;height:auto;display:block;min-width:320px}
 <div class="actions"><button class="btn ghost" id="skipGyro">تخطّي الجايرو</button></div>
 </div>
 </section>
-<div id="sFinder" hidden>
-<div class="lay">
-<div class="lay-head"><h3>اكتشاف مكان الجويستك</h3><span class="tag" id="findCount" style="font-family:var(--f-num);color:var(--accent)">1 / 10</span></div>
-<p id="findHint"></p>
-<div class="actions"><button class="btn ghost small" id="findCancel">إلغاء</button></div>
-</div>
-</div>
-<div id="sLayout" hidden>
-<div class="lay">
-<div class="lay-head"><h3>الجويستك وزر الكراوتش</h3>
-<div class="toggles"><button class="chip" id="layMove" aria-pressed="true">حرّك الأزرار</button><button class="chip" id="layTry" aria-pressed="false">جرّب الدودج</button></div></div>
-<p id="layHint">اسحب الجويستك وزر الكراوتش إلى نفس مكانهما في ببجي عندك.</p>
-<div class="lay-row"><label for="jsSize">الحجم</label><input id="jsSize" type="range" min="8" max="20" step="1">
-<div class="meter"><span>انحراف الإبهام</span><b id="driftNow">—</b></div></div>
-<div class="actions"><button class="btn primary small" id="layDone">تم، ابدأ</button><button class="btn ghost small" id="layReset">الافتراضي</button></div>
-</div>
-</div>
 <section class="screen" id="sPhase" hidden><div class="card" id="phaseCard"></div></section>
 <section class="screen" id="sFinal" hidden><div class="card" id="finalCard"></div></section>
 <div id="loading"><b>معيار الكلوز</b><span id="loadMsg">تجهيز الساحة…</span></div>
@@ -332,7 +278,7 @@ const CFG = {
 trials: 20, warmup: 3, checkTrials: 12,
 convStep: 10, convTolPct: .03, convTolMin: 2, convStreak: 2, convMax: 8,
 sweep: { levels:[.85,.92,1,1.08,1.15], fine:[.96,1,1.04], flicks:8, warm:1, trackSecs:5, boot:400,
-wFlick:.4, wH:.2, wV:0, wD:.4 },   // dodge+crouch drill weighs as much as the flicks
+wFlick:.6, wH:.25, wV:.15 },
 camDegPerWidth: 170,
 gyroRatio: 1.0,
 hFov: 90, eye: 1.7,
@@ -350,7 +296,7 @@ calibrated: store.get('calibrated', {cam:false, gyro:false}),
 swipeIn: store.get('swipeIn',''), gyro90In: store.get('gyro90In',''),
 gmap: store.get('gmap', null),   // learned gyro axes for this phone (see calibration)
 phase:null, check:false, gyroOnly:false,
-results:{cam:null, gyro:null}, checks:{cam:null, gyro:null}, conv:{cam:null, gyro:null}, best:{cam:null, gyro:null}, fightBest:{cam:null, gyro:null}
+results:{cam:null, gyro:null}, checks:{cam:null, gyro:null}, conv:{cam:null, gyro:null}, best:{cam:null, gyro:null}
 };
 $('#inCam').value=S.cam; $('#inGyro').value=S.gyro; $('#inSwipe').value=S.swipeIn; $('#inGyro90').value=S.gyro90In;
 const UA = navigator.userAgent;
@@ -704,7 +650,8 @@ const axis=track.axis;
 if(sweep){
 sweep.cur.track[axis] = trackSegments(track.samples);
 track=null; trackBall.visible=false; $('#banner').hidden=true; playHit();
-spawnTimer=setTimeout(startDodge, 500);
+if(axis==='h') spawnTimer=setTimeout(()=>startTracking('v'), 500);
+else spawnTimer=setTimeout(endBlock, 300);
 return;
 }
 trackRes[axis]=analyseTrack(track.samples, axis);
@@ -760,358 +707,6 @@ s.next=Math.max(1,Math.min(max,Math.round(s.cur/clampK(kc))));
 s.nLo=Math.max(1,Math.round(s.cur/clampK(kc*s.hi/s.med))); s.nHi=Math.min(max,Math.round(s.cur/clampK(kc*s.lo/s.med)));
 return s;
 }
-const DODGE = { secs:8, lead:0.9, dist:7, headR:.13,
-enemy:{amp:1.6, speed:3.2, flip:[.35,.9], crouch:[.45,1.1], seed:9173},
-self:{amp:.7, speed:2.6, flip:[.3,.8], crouch:[.3,.6], seed:4421},
-standHead:1.62, crouchHead:1.12, eyeStand:CFG.eye, eyeCrouch:1.2 };
-const enemyMat = new THREE.MeshStandardMaterial({color:0x4d5a3c, roughness:.85});
-const headMat = new THREE.MeshStandardMaterial({color:0xd9a06a, roughness:.6, emissive:0x2a1200});
-const headMatOn = new THREE.MeshStandardMaterial({color:0xffc08a, roughness:.5, emissive:0x7a3a00});
-[enemyMat, headMat, headMatOn].forEach(linearize);
-const enemy = new THREE.Group(); enemy.visible=false; scene.add(enemy);
-const eBody = new THREE.Mesh(cyl(.2,.24,1,14), enemyMat); eBody.castShadow=true; enemy.add(eBody);
-const eHead = new THREE.Mesh(new THREE.SphereGeometry(DODGE.headR,24,16), headMat); eHead.castShadow=true; enemy.add(eHead);
-const eLegs = new THREE.Mesh(cyl(.17,.15,1,12), new THREE.MeshStandardMaterial({color:0x2f3328, roughness:.9})); eLegs.castShadow=true; enemy.add(eLegs);
-linearize(eLegs.material);
-function moveSeries(cfg){
-const r=rnd(cfg.seed), dt=.01, n=Math.ceil((DODGE.secs+DODGE.lead+1)/dt), xs=new Float32Array(n), cs=new Float32Array(n);
-let x=0, v=0, dir=r()<.5?-1:1, nextFlip=cfg.flip[0]+r()*(cfg.flip[1]-cfg.flip[0]);
-let c=0, cTarget=0, nextC=cfg.crouch[0]+r()*(cfg.crouch[1]-cfg.crouch[0]);
-for(let i=0;i<n;i++){ const t=i*dt;
-if(t>=nextFlip || (Math.abs(x)>=cfg.amp && Math.sign(x)===dir)){ dir=-dir; nextFlip=t+cfg.flip[0]+r()*(cfg.flip[1]-cfg.flip[0]); }
-v += Math.max(-20*dt, Math.min(20*dt, dir*cfg.speed - v)); x += v*dt;
-if(t>=nextC){ cTarget = cTarget ? 0 : 1; nextC = t+cfg.crouch[0]+r()*(cfg.crouch[1]-cfg.crouch[0]); }
-c += (cTarget-c)*Math.min(1, dt/.07);
-xs[i]=x; cs[i]=c; }
-return {xs, cs};
-}
-const DSER = {enemy: moveSeries(DODGE.enemy), self: moveSeries(DODGE.self)};
-const LAYOUT_DEFAULT = {js:{x:.15, y:.70, r:.13}, cr:{x:.88, y:.74, r:.06}, fi:{x:.80, y:.52, r:.075}};
-const JS_BASE_R = .12;   // joystick radius (fraction of screen height) at PUBG size 100%
-S.layout = store.get('layout', null) || JSON.parse(JSON.stringify(LAYOUT_DEFAULT));
-if(!S.layout.fi) S.layout.fi = {...LAYOUT_DEFAULT.fi};
-const ctl = {active:false, editing:false, mode:'move', fire:false, firePtr:null, firing:false, jsPtr:null, jx:0, jy:0, crouch:false, cLevel:0, selfX:0, selfV:0,
-drag:null, drift:{abs:0, signed:0, n:0}};
-const ctlPx = c => ({x:c.x*W, y:c.y*H, r:c.r*H});
-function resetCtl(){ ctl.selfZ=0; ctl.selfVz=0; ctl.firePtr=null; ctl.firing=false; ctl.jsPtr=null; ctl.jx=0; ctl.jy=0; ctl.crouch=false; ctl.cLevel=0; ctl.selfX=0; ctl.selfV=0; ctl.drift={abs:0, signed:0, n:0}; }
-function jsSet(e){
-const j=ctlPx(S.layout.js); let dx=e.clientX-j.x, dy=e.clientY-j.y; const d=Math.hypot(dx,dy);
-if(d>j.r){ dx*=j.r/d; dy*=j.r/d; }
-ctl.jx=dx/j.r; ctl.jy=dy/j.r;   // jy < 0 = thumb pushed up (forward)
-}
-hud.addEventListener('pointerdown', e=>{
-if(!ctl.active && !ctl.editing) return;
-const j=ctlPx(S.layout.js), c=ctlPx(S.layout.cr);
-const onJs = Math.hypot(e.clientX-j.x, e.clientY-j.y) <= j.r*1.6;
-const onCr = Math.hypot(e.clientX-c.x, e.clientY-c.y) <= c.r*1.5;
-const f=ctlPx(S.layout.fi), onFi = (ctl.fire || ctl.editing) && Math.hypot(e.clientX-f.x, e.clientY-f.y) <= f.r*1.3;
-if(ctl.editing && ctl.mode==='move'){
-if(onJs||onCr||onFi){ ctl.drag={id:e.pointerId, which:onJs?'js':onCr?'cr':'fi'}; e.stopImmediatePropagation(); }
-return;
-}
-if(onCr){ ctl.crouch=!ctl.crouch; e.stopImmediatePropagation(); return; }
-if(onFi && ctl.firePtr===null){ ctl.firePtr=e.pointerId; ctl.firing=true; return; }
-if(onJs && ctl.jsPtr===null){ ctl.jsPtr=e.pointerId; jsSet(e); try{hud.setPointerCapture(e.pointerId)}catch(_){} e.stopImmediatePropagation(); return; }
-}, {capture:true});
-hud.addEventListener('pointermove', e=>{
-if(ctl.drag && e.pointerId===ctl.drag.id){ const L=S.layout[ctl.drag.which]; L.x=Math.max(.05,Math.min(.95,e.clientX/W)); L.y=Math.max(.15,Math.min(.95,e.clientY/H)); return; }
-if(e.pointerId===ctl.jsPtr) jsSet(e);
-});
-const ctlUp = e=>{ if(ctl.drag && e.pointerId===ctl.drag.id){ store.set('layout', S.layout); ctl.drag=null; }
-if(e.pointerId===ctl.firePtr){ ctl.firePtr=null; ctl.firing=false; }
-if(e.pointerId===ctl.jsPtr){ ctl.jsPtr=null; ctl.jx=0; ctl.jy=0; } };
-hud.addEventListener('pointerup', ctlUp); hud.addEventListener('pointercancel', ctlUp);
-function stepSelf(dt){
-const target = Math.abs(ctl.jx)>0.12 ? ctl.jx*4.2 : 0;
-ctl.selfV += Math.max(-28*dt, Math.min(28*dt, target-ctl.selfV));
-ctl.selfX = Math.max(-3, Math.min(3, ctl.selfX + ctl.selfV*dt));
-if(ctl.lock===false){
-const tz = Math.abs(ctl.jy)>0.12 ? ctl.jy*4.2 : 0;
-ctl.selfVz += Math.max(-28*dt, Math.min(28*dt, tz-ctl.selfVz));
-ctl.selfZ = Math.max(-4, Math.min(4, ctl.selfZ + ctl.selfVz*dt));
-}
-ctl.cLevel += ((ctl.crouch?1:0) - ctl.cLevel) * Math.min(1, dt/.07);
-if(Math.abs(ctl.jx) > .35){ ctl.drift.abs += Math.abs(ctl.jy); ctl.drift.signed += ctl.jy; ctl.drift.n++; }
-camera.position.set(ctl.selfX, DODGE.eyeStand + (DODGE.eyeCrouch-DODGE.eyeStand)*ctl.cLevel, ctl.lock===false ? ctl.selfZ : 0);
-}
-function drawControls(){
-if(!ctl.active && !ctl.editing) return;
-const j=ctlPx(S.layout.js), c=ctlPx(S.layout.cr);
-hx.save();
-hx.fillStyle='rgba(14,20,27,.28)'; hx.strokeStyle='rgba(255,255,255,.55)'; hx.lineWidth=2;
-hx.beginPath(); hx.arc(j.x,j.y,j.r,0,7); hx.fill(); hx.stroke();
-if(ctl.lock!==false){
-hx.strokeStyle='rgba(242,160,61,.55)'; hx.setLineDash([6,6]); hx.beginPath(); hx.moveTo(j.x-j.r,j.y); hx.lineTo(j.x+j.r,j.y); hx.stroke(); hx.setLineDash([]); }
-const kx=j.x+ctl.jx*j.r, ky=j.y+ctl.jy*j.r, drifting = Math.abs(ctl.jx)>.35 && Math.abs(ctl.jy)>.35;
-hx.fillStyle = drifting ? 'rgba(236,101,89,.9)' : 'rgba(255,255,255,.85)';
-hx.beginPath(); hx.arc(kx,ky,j.r*.42,0,7); hx.fill();
-hx.fillStyle = ctl.crouch ? 'rgba(242,160,61,.92)' : 'rgba(14,20,27,.45)';
-hx.strokeStyle='rgba(255,255,255,.6)'; hx.beginPath(); hx.arc(c.x,c.y,c.r,0,7); hx.fill(); hx.stroke();
-hx.strokeStyle = ctl.crouch ? '#1d1305' : '#fff'; hx.lineWidth=3; hx.lineCap='round';
-const s=c.r*.5; hx.beginPath(); hx.arc(c.x, c.y-s*.9, s*.28, 0, 7); hx.stroke();
-hx.beginPath(); hx.moveTo(c.x, c.y-s*.6); hx.lineTo(c.x+s*.1, c.y+s*.1); hx.lineTo(c.x-s*.5, c.y+s*.35); hx.lineTo(c.x-s*.1, c.y+s*.9); hx.stroke();
-if(ctl.fire || ctl.editing){ const f=ctlPx(S.layout.fi);
-hx.fillStyle = ctl.firing ? 'rgba(236,101,89,.9)' : 'rgba(14,20,27,.45)'; hx.strokeStyle='rgba(255,255,255,.65)'; hx.lineWidth=2;
-hx.beginPath(); hx.arc(f.x,f.y,f.r,0,7); hx.fill(); hx.stroke();
-hx.strokeStyle='#fff'; hx.lineWidth=2.5; const q=f.r*.42; hx.beginPath(); hx.arc(f.x,f.y,q,0,7); hx.moveTo(f.x-q*1.5,f.y); hx.lineTo(f.x+q*1.5,f.y); hx.moveTo(f.x,f.y-q*1.5); hx.lineTo(f.x,f.y+q*1.5); hx.stroke();
-if(ctl.editing && ctl.mode==='move'){ hx.fillStyle='rgba(255,255,255,.8)'; hx.font='600 12px "IBM Plex Sans Arabic",sans-serif'; hx.textAlign='center'; hx.fillText('اسحبني', f.x, f.y+f.r+18); } }
-if(ctl.editing && ctl.mode==='move'){ hx.fillStyle='rgba(255,255,255,.8)'; hx.font='600 12px "IBM Plex Sans Arabic",sans-serif'; hx.textAlign='center';
-hx.fillText('اسحبني', j.x, j.y+j.r+18); hx.fillText('اسحبني', c.x, c.y+c.r+18); }
-hx.restore();
-}
-function driftStats(){ const d=ctl.drift; return d.n ? {abs:d.abs/d.n, signed:d.signed/d.n} : null; }
-let afterLayout=null;
-function setLayMode(m){ ctl.mode=m; ctl.lock = m==='try' ? false : true; $('#layMove').setAttribute('aria-pressed', m==='move'); $('#layTry').setAttribute('aria-pressed', m==='try');
-$('#layHint').textContent = m==='move' ? 'اسحب الجويستك وزر الكراوتش إلى نفس مكانهما في ببجي عندك.' : 'اعمل دودج يمين ويسار بإبهامك واضغط الكراوتش. الرقم يبين كم ينحرف إبهامك للأمام أو للخلف.';
-resetCtl(); }
-function openLayout(next){
-afterLayout=next||null; show(null); $('#hud').hidden=true; $('#sLayout').hidden=false;
-resetCtl(); ctl.editing=true; setLayMode('move'); running=false; inputMode='none';
-enemy.visible=true; placeDodge(0); const a=ballAngles(eHead.getWorldPosition(new THREE.Vector3())); view.yaw=a.yaw; view.pitch=a.pitch;
-$('#jsSize').value=Math.round(S.layout.js.r*100);
-}
-function closeLayout(){
-ctl.editing=false; $('#sLayout').hidden=true; enemy.visible=false; resetCtl(); camera.position.set(0, CFG.eye, 0);
-store.set('layout', S.layout); store.set('layoutDone', true); S.layoutDone=true;
-const n=afterLayout; afterLayout=null; if(n) n();
-}
-S.layoutDone = store.get('layoutDone', false);
-$('#jsSize').addEventListener('input', e=>{ S.layout.js.r = (+e.target.value)/100; store.set('layout', S.layout); });
-let dodge=null;
-function placeDodge(t){
-const i=Math.max(0, Math.min(DSER.enemy.xs.length-1, Math.round(t/.01)));
-const ex=DSER.enemy.xs[i], ec=DSER.enemy.cs[i];
-const headY = DODGE.standHead + (DODGE.crouchHead-DODGE.standHead)*ec;
-const legH = .8 - .35*ec, bodyH = headY - DODGE.headR - legH;
-enemy.position.set(ex, 0, -DODGE.dist);
-eLegs.scale.y=legH; eLegs.position.y=legH/2;
-eBody.scale.y=Math.max(.2,bodyH); eBody.position.y=legH+bodyH/2;
-eHead.position.y=headY;
-return new THREE.Vector3(ex, headY, -DODGE.dist);
-}
-function startDodge(){
-if(!running) return;
-row.visible=false; trackBall.visible=false; tRing.visible=false;
-enemy.visible=true; refreshShadows();
-const now=performance.now(); dodge={t0:now, last:now, samples:[]};
-resetCtl(); ctl.active=true; ctl.lock=true; camera.position.set(0, CFG.eye, 0);
-const head=placeDodge(0), a=ballAngles(head); view.yaw=a.yaw; view.pitch=a.pitch;
-$('#hudPhase').textContent = (sweep ? sweepLabel()+' · ' : '') + 'دودج + كراوتش';
-$('#hudCount').textContent='0'; $('#hudTotal').textContent=DODGE.secs; $('#hudVerdict').textContent='';
-const bn=$('#banner'); bn.textContent='اعمل دودج بالجويستك وكراوتش بالزر، وأبقِ الإيم على رأس الخصم'; bn.hidden=false;
-}
-function updateDodge(now){
-const dt=Math.min(.05,(now-dodge.last)/1000); dodge.last=now;
-stepSelf(dt);
-const m=(now-dodge.t0)/1000 - DODGE.lead - .6;   // a little extra lead so the thumbs can settle
-const head=placeDodge(Math.max(0,m));
-if(m<0) return;
-$('#banner').hidden = m > .7;
-const a=ballAngles(head), rad=Math.atan(DODGE.headR/a.d)/DEG;
-const err=Math.hypot(wrap(view.yaw-a.yaw), view.pitch-a.pitch);
-const g = err<=rad ? 1 : Math.max(0, 1-(err-rad)/(2*rad));
-eHead.material = err<=rad ? headMatOn : headMat;
-dodge.samples.push({t:m, g});
-$('#hudCount').textContent = Math.min(DODGE.secs, Math.floor(m));
-if(m >= DODGE.secs) finishDodge();
-}
-function endDodgeScene(){ dodge=null; enemy.visible=false; ctl.active=false; resetCtl(); camera.position.set(0, CFG.eye, 0); $('#banner').hidden=true; }
-function finishDodge(){
-const segs=[]; let cur=null;
-for(const s of dodge.samples){ if(s.t<.3) continue; const k=Math.floor(s.t/.5); if(!cur||cur.k!==k){ cur={k,sum:0,n:0}; segs.push(cur); } cur.sum+=s.g; cur.n++; }
-const res = segs.filter(x=>x.n).map(x=>x.sum/x.n);
-const drift = driftStats();
-endDodgeScene(); playHit();
-if(sweep){ sweep.cur.dodge = res; sweep.cur.drift = drift; spawnTimer=setTimeout(endBlock, 300); }
-}
-let finder=null;
-const FIND_HINT = 'الشاشة سوداء عن قصد. ضع إبهامك الأيسر <strong>حيث يرتاح</strong> واعمل <strong>دودج يمين ويسار</strong> كأنك في مباراة، 3 ثوانٍ تقريباً، ثم ارفع إبهامك.';
-function startFinder(){
-show(null); $('#hud').hidden=true; $('#sFinder').hidden=false;
-finder={trials:[], cur:null}; running=false; inputMode='none';
-$('#findCount').textContent='1 / 10'; $('#findHint').innerHTML=FIND_HINT;
-}
-function stopFinder(){ finder=null; $('#sFinder').hidden=true; }
-hud.addEventListener('pointerdown', e=>{
-if(!finder || finder.done) return; e.stopImmediatePropagation();
-if(finder.cur || e.clientX > W*.6) return;
-finder.cur={id:e.pointerId, t0:performance.now(), pts:[{x:e.clientX, y:e.clientY, t:0}]};
-try{hud.setPointerCapture(e.pointerId)}catch(_){}
-}, {capture:true});
-hud.addEventListener('pointermove', e=>{
-if(!finder || !finder.cur || e.pointerId!==finder.cur.id) return;
-const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
-for(const ce of (evs.length?evs:[e])) finder.cur.pts.push({x:ce.clientX, y:ce.clientY, t:performance.now()-finder.cur.t0});
-});
-const finderUp = e=>{
-if(!finder || !finder.cur || e.pointerId!==finder.cur.id) return;
-const tr=finder.cur; finder.cur=null;
-const dur=performance.now()-tr.t0, xs=tr.pts.map(p=>p.x), span=Math.max(...xs)-Math.min(...xs);
-let flips=0, dir=0;
-for(let i=1;i<tr.pts.length;i++){ const d=tr.pts[i].x-tr.pts[i-1].x; if(Math.abs(d)<1) continue; const s2=Math.sign(d); if(dir && s2!==dir) flips++; dir=s2; }
-if(dur<1500 || span<H*.06 || flips<2){
-$('#findHint').innerHTML='<strong style="color:var(--bad)">لم تُحسب.</strong> اعمل دودج يمين ويسار عدة مرات لمدة 3 ثوانٍ تقريباً، ثم ارفع إبهامك.'; return; }
-finder.trials.push(tr); playHit();
-if(finder.trials.length>=10){
-const res=analyseThumb(finder.trials, W, H); finder.result=res; finder.done=true;
-$('#sFinder').hidden=true; $('#phaseCard').innerHTML=finderHTML(res); show('#sPhase'); $('#phaseCard').scrollTop=0; return; }
-$('#findCount').textContent=(finder.trials.length+1)+' / 10';
-$('#findHint').innerHTML='<strong style="color:var(--good)">ممتاز.</strong> ارفع إبهامك وضعه من جديد حيث يرتاح، واعمل دودج مرة أخرى.';
-};
-hud.addEventListener('pointerup', finderUp); hud.addEventListener('pointercancel', finderUp);
-function drawFinder(){
-if(!finder || finder.done) return;
-hx.fillStyle='#000'; hx.fillRect(0,0,W,H);   // black screen: no joystick, no lines, just your natural dodge
-return;
-hx.save(); hx.lineJoin='round';
-finder.trials.slice(-3).forEach((tr,i)=>{ hx.strokeStyle=`rgba(126,176,216,${.25+.15*i})`; hx.lineWidth=2; hx.beginPath(); tr.pts.forEach((p,j)=> j?hx.lineTo(p.x,p.y):hx.moveTo(p.x,p.y)); hx.stroke(); });
-if(finder.cur){ const P=finder.cur.pts; hx.strokeStyle='rgba(242,160,61,.95)'; hx.lineWidth=3; hx.beginPath(); P.forEach((p,j)=> j?hx.lineTo(p.x,p.y):hx.moveTo(p.x,p.y)); hx.stroke();
-hx.fillStyle='#fff'; hx.beginPath(); hx.arc(P[0].x,P[0].y,5,0,7); hx.fill(); }
-hx.restore();
-}
-function analyseThumb(trials, Wd, Hd){
-const pts=[]; trials.forEach(tr=>tr.pts.forEach(p=>{ if(p.t>150) pts.push(p); }));
-const rests = trials.map(tr=>tr.pts[0]);
-const rx = median(rests.map(p=>p.x)), ry = median(rests.map(p=>p.y));
-const restSpread = median(rests.map(p=>Math.hypot(p.x-rx,p.y-ry)));
-const swings = trials.map(tr=>{ const d=tr.pts.map(p=>Math.abs(p.x-tr.pts[0].x)).sort((a,b)=>a-b); return d[Math.floor(d.length*.9)]; });
-const R = Math.max(Hd*.07, Math.min(Hd*.24, median(swings)*1.05));
-const tilt = (cx,cy)=>{ let s=0,n=0; for(const p of pts){ const dx=p.x-cx, dy=p.y-cy, d=Math.hypot(dx,dy); if(d<R*.35) continue; s+=Math.abs(dy)/d; n++; } return n? s/n : 1; };
-let best={cx:rx, cy:ry, cost:Infinity};
-for(let gx=-1; gx<=1.0001; gx+=.05) for(let gy=-1.2; gy<=1.2001; gy+=.05){
-const cx=rx+gx*R, cy=ry+gy*R;
-const cost = tilt(cx,cy) + .08*Math.hypot(cx-rx,cy-ry)/R;   // also stay near where the thumb naturally rests
-if(cost<best.cost) best={cx,cy,cost};
-}
-const cur = ctlPx(S.layout.js);
-const xs=pts.map(p=>(p.x-best.cx)/R), ys=pts.map(p=>(p.y-best.cy)/R), f=fitQuad(xs, ys);
-return { cx:best.cx, cy:best.cy, R, rx, ry, restSpread,
-tiltBest:tilt(best.cx,best.cy), tiltRest:tilt(rx,ry), tiltCur:tilt(cur.x,cur.y),
-fx:best.cx/Wd, fy:best.cy/Hd, fr:R/Hd, pubgPct: Math.round(R/(JS_BASE_R*Hd)*100),
-leftPct: Math.max(0,Math.round((best.cx-R)/Wd*100)), bottomPct: Math.max(0,Math.round((Hd-(best.cy+R))/Hd*100)),
-arc: f && Math.abs(f.c)>.05 ? (f.c>0 ? 'down' : 'up') : null,
-W:Wd, H:Hd, sample: trials.slice(-4).map(tr=>tr.pts.filter((_,i)=>i%2===0)) };
-}
-function applyFinder(){
-const r=finder&&finder.result; if(!r) return;
-S.layout.js={x:r.fx, y:r.fy, r:r.fr}; store.set('layout', S.layout);
-S.jsPct=r.pubgPct; store.set('jsPct', r.pubgPct); $('#inJsPct').value=r.pubgPct; stopFinder();
-}
-function finderHTML(r){
-const w=320, h=Math.round(320*r.H/r.W), k=w/r.W;
-let svg=`<svg class="chart" viewBox="0 0 ${w} ${h}" style="min-width:0;max-width:420px;border:1px solid var(--line);border-radius:10px;background:var(--bg)" role="img" aria-label="مكان الجويستك المقترح على شاشتك">`;
-r.sample.forEach(tr=>{ svg+=`<polyline points="${tr.map(p=>(p.x*k).toFixed(1)+','+(p.y*k).toFixed(1)).join(' ')}" fill="none" stroke="${C.steel}" stroke-width="1.5" opacity=".7"/>`; });
-svg+=`<circle cx="${r.cx*k}" cy="${r.cy*k}" r="${r.R*k}" fill="${C.accent}" fill-opacity=".14" stroke="${C.accent}" stroke-width="2"/>`;
-svg+=`<line x1="${(r.cx-r.R)*k}" x2="${(r.cx+r.R)*k}" y1="${r.cy*k}" y2="${r.cy*k}" stroke="${C.accent}" stroke-dasharray="4 4"/>`;
-svg+=`<circle cx="${r.cx*k}" cy="${r.cy*k}" r="3" fill="${C.accent}"/></svg>`;
-const pc=v=>Math.round(v*100)+'%';
-const steady = r.restSpread < r.R*.35;
-const arcTxt = r.arc ? ` قوس إبهامك ${r.arc==='up'?'يرتفع عند الطرفين':'ينخفض عند الطرفين'}، لذلك المركز المقترح ليس تحت إبهامك تماماً بل مزاح ليعوّض هذا الانحناء.` : '';
-return `<div class="eyebrow">اكتشاف مكان الجويستك · 10 محاولات</div>
-<h2>أفضل مكان للجويستك على شاشتك</h2>
-<div class="grid2">
-<div class="res"><div class="label">الخطوط الزرقاء: مسار إبهامك · الدائرة البرتقالية: الجويستك المقترح</div>${svg}</div>
-<div class="res">
-<div class="label">ضعه في ببجي هكذا (إعدادات التخطيط)</div>
-<div class="stats">
-<div class="stat"><b>${r.pubgPct}%</b><span>الحجم (تقريبي)</span></div>
-<div class="stat"><b>${r.leftPct}%</b><span>من يسار الشاشة لحافته</span></div>
-<div class="stat"><b>${r.bottomPct}%</b><span>من أسفل الشاشة لحافته</span></div>
-</div>
-<div class="label">انحراف إبهامك للأمام/الخلف أثناء الدودج</div>
-<div class="stats">
-<div class="stat"><b style="color:${C.bad}">${pc(r.tiltCur)}</b><span>بالمكان الحالي</span></div>
-<div class="stat"><b>${pc(r.tiltRest)}</b><span>تحت إبهامك تماماً</span></div>
-<div class="stat"><b style="color:${C.good}">${pc(r.tiltBest)}</b><span>بالمكان المقترح</span></div>
-</div>
-</div>
-</div>
-<p style="font-size:13.5px">إبهامك يتحرك على <strong>قوس</strong> لأنه يدور حول مفصله، لا على خط مستقيم. جرّبنا مئات الأماكن لمركز الجويستك، واخترنا المكان الذي يجعل حركتك الطبيعية تُقرأ <strong>يمين ويسار صافي</strong> بأقل انحراف للأمام أو للخلف.${arcTxt}</p>
-${steady?'':'<div class="note warn">مكان راحة إبهامك تغيّر كثيراً بين المحاولات. أعد الاكتشاف وأنت ممسك الهاتف بنفس طريقة اللعب تماماً.</div>'}
-<div class="note">الحجم بالنسبة المئوية تقريبي، لأن ببجي لا تنشر مقاس جويستكها. الأدق أن تطابق <strong>الدائرة البرتقالية</strong> بعينك في شاشة تخطيط ببجي.</div>
-<div class="actions"><button class="btn primary" id="findApply">ضع الجويستك هنا وجرّب</button><button class="btn ghost" id="findAgain">أعد الاكتشاف</button><button class="btn ghost" id="findBack">رجوع</button></div>`;
-}
-const FIGHT = { secs:10, lead:1.3, dist:8, rpm:700, kickUp:.30, kickRand:.12, kickSide:.22 };
-let fight=null, gunKick=0, hitFx=null;
-const ray = new THREE.Raycaster();
-function placeEnemy(x){
-const headY=DODGE.standHead, legH=.8, bodyH=headY-DODGE.headR-legH;
-enemy.position.set(x, 0, -FIGHT.dist);
-eLegs.scale.y=legH; eLegs.position.y=legH/2; eBody.scale.y=bodyH; eBody.position.y=legH+bodyH/2; eHead.position.y=headY;
-return new THREE.Vector3(x, headY, -FIGHT.dist);
-}
-function playShot(){
-if(!actx || actx.state!=='running') return;
-try{ const t=actx.currentTime, n=actx.createBufferSource(), g=actx.createGain(), len=Math.floor(actx.sampleRate*.06);
-const buf=actx.createBuffer(1,len,actx.sampleRate), d=buf.getChannelData(0); for(let i=0;i<len;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3);
-n.buffer=buf; g.gain.value=.12; n.connect(g).connect(actx.destination); n.start(t); }catch(_){}
-}
-function startFight(){
-if(!running) return;
-row.visible=false; trackBall.visible=false; tRing.visible=false; enemy.visible=true; refreshShadows();
-resetCtl(); ctl.active=true; ctl.fire=true; ctl.lock=false; camera.position.set(0, CFG.eye, 0);
-const head=placeEnemy(0), a=ballAngles(head); view.yaw=a.yaw; view.pitch=a.pitch-1.5;   // start a little under the head
-fight={t0:performance.now(), last:performance.now(), lastShot:0, shots:0, head:0, body:0, segs:[]};
-$('#hudVerdict').textContent='هدات: 0'; $('#hudVerdict').style.color=C.accent;
-const bn=$('#banner'); bn.textContent = (sweep && sweep.plan[sweep.i].practice ? 'إحماء · ' : '') + 'اعمل دودج وكراوتش، واضغط زر الإطلاق، واضرب على الرأس'; bn.hidden=false;
-}
-function shoot(now){
-fight.shots++; fight.lastShot=now; playShot(); gunKick=.03;
-ray.setFromCamera(new THREE.Vector2(0,0), camera);
-const hit = ray.intersectObjects([eHead, eBody, eLegs], false)[0];
-const k = Math.floor(((now-fight.t0)/1000 - FIGHT.lead));
-const seg = fight.segs[k] = fight.segs[k] || {head:0, body:0};
-if(hit){ if(hit.object===eHead){ fight.head++; seg.head++; hitFx={t:now, head:true}; playHit(); } else { fight.body++; seg.body++; hitFx={t:now, head:false}; } }
-view.pitch = Math.min(80, view.pitch + FIGHT.kickUp + Math.random()*FIGHT.kickRand);
-view.yaw += (Math.random()-.5)*FIGHT.kickSide;
-$('#hudVerdict').textContent='هدات: '+fight.head;
-}
-function updateFight(now){
-const dt=Math.min(.05,(now-fight.last)/1000); fight.last=now;
-stepSelf(dt); placeEnemy(0);
-const m=(now-fight.t0)/1000 - FIGHT.lead;
-if(m<0){ return; }
-$('#banner').hidden = m > .6;
-if(ctl.firing && now - fight.lastShot >= 60000/FIGHT.rpm) shoot(now);
-eHead.material = (hitFx && hitFx.head && now-hitFx.t<120) ? headMatOn : headMat;
-$('#hudCount').textContent = Math.min(FIGHT.secs, Math.floor(m));
-if(m >= FIGHT.secs) finishFight();
-}
-function endFightScene(){ fight=null; ctl.fire=false; enemy.visible=false; ctl.active=false; resetCtl(); camera.position.set(0, CFG.eye, 0); $('#banner').hidden=true; eHead.material=headMat; }
-function finishFight(){
-const segs=[]; for(let k=0;k<FIGHT.secs;k++){ const g=fight.segs[k]||{head:0,body:0}; segs.push(g.head + .3*g.body); }
-const stat={head:fight.head, body:fight.body, shots:fight.shots}, drift=driftStats();
-endFightScene();
-if(sweep){ sweep.cur.fight=segs; sweep.cur.fstat=stat; sweep.cur.drift=drift; spawnTimer=setTimeout(endBlock, 400); }
-}
-function drawHitmarker(now){
-if(!hitFx || now-hitFx.t>160) return;
-const cx=W/2, cy=H/2, a=1-(now-hitFx.t)/160, r1=7, r2=15;
-hx.save(); hx.globalAlpha=a; hx.strokeStyle = hitFx.head ? '#ff3b2f' : '#ffffff'; hx.lineWidth=2.5; hx.lineCap='round';
-hx.beginPath(); [[1,1],[1,-1],[-1,1],[-1,-1]].forEach(([sx,sy])=>{ hx.moveTo(cx+sx*r1,cy+sy*r1); hx.lineTo(cx+sx*r2,cy+sy*r2); }); hx.stroke(); hx.restore();
-}
-function fightHTML(kind){
-const r=S.fightBest[kind], name = kind==='cam'?'ADS بالإصبع':'ADS بالجايرو';
-const best=Math.max(...r.table.map(q=>q.score));
-const rows=r.table.map(t=>`<tr><td class="num">${t.sens}%${t.sens===r.anchor?' <span style="color:var(--muted)">(الحالية)</span>':''}</td><td class="num">${(t.fh??0).toFixed(1)}</td><td class="num">${(t.fb??0).toFixed(1)}</td><td class="num">${t.fs?Math.round(t.fh/t.fs*100)+'%':'—'}</td><td class="num" style="color:${t.score>=best-1e-9?C.accent:C.fg}">${Math.round(t.score*100)}</td></tr>`).join('');
-const same = Math.abs(r.rec-r.anchor) <= Math.max(2, r.anchor*.02);
-return `<div class="eyebrow">اختبار الدودج · ${name} · ${r.rounds} جولة عمياء</div>
-<div class="grid2">
-<div class="res">
-<div class="label">أفضل حساسية ${name} · بدون سكوب · TPP</div>
-<div class="big"><span class="new">${r.rec}<span class="pct">%</span></span></div>
-<div class="range" style="direction:rtl;text-align:right;font-family:var(--f-body)">الدقة: بين <b dir="ltr" style="font-family:var(--f-num)">${r.lo}%</b> و <b dir="ltr" style="font-family:var(--f-num)">${r.hi}%</b></div>
-<div class="diag ${same?'good':'under'}" style="font-size:16px">${same?`حساسيتك الحالية ${r.anchor}% هي الأفضل لك في الدودج`:`تجيب هدات أكثر بـ ${r.rec}% من حساسيتك الحالية ${r.anchor}%`}</div>
-</div>
-<div class="res"><div class="label">كيف حسبناها</div>
-<p style="font-size:13.5px">كل جولة 10 ثوانٍ أمام خصم ثابت: أنت تعمل دودج وكراوتش وتضرب، والسلاح يرتد مع كل طلقة. حسبنا <strong>الهدات</strong> (وإصابة الجسم بـ 30% من قيمة الهد) في كل حساسية، وأخذنا قمة منحنى أدائك.</p></div>
-</div>
-${driftNote(r.drift)}
-${r.edge?`<div class="note warn">أفضل نتيجة كانت عند طرف المدى (${r.rec}%)، فقد تكون حساسيتك المثالية أبعد قليلاً. أعد الاختبار لتتأكد.</div>`:''}
-<div><h3>منحنى الهدات</h3><div class="chartwrap">${chartSweep(r)}</div></div>
-<div class="chartwrap"><table class="final-table conv"><thead><tr><th>الحساسية</th><th>هدات / جولة</th><th>جسم / جولة</th><th>نسبة الهد</th><th>النتيجة</th></tr></thead><tbody>${rows}</tbody></table></div>
-<div class="actions"><button class="btn primary" id="toFinal">النتيجة النهائية</button><button class="btn ghost" data-fightagain="${kind}">أعد اختبار الدودج</button><button class="btn ghost" data-home>البداية</button></div>`;
-}
 let sweep = null;
 const shuffle = a => { a=[...a]; for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
 function sweepLabel(){ const b=sweep.plan[sweep.i]; return b.practice ? 'إحماء' : `جولة ${sweep.i - sweep.nPractice + 1} من ${sweep.plan.length - sweep.nPractice}`; }
@@ -1123,21 +718,10 @@ const mults = opts.fine ? CFG.sweep.fine : CFG.sweep.levels;
 const sensOf = m => Math.max(1, Math.min(max, Math.round(center*m)));
 const first = shuffle(mults).map(m=>({sens:sensOf(m)}));
 const plan = (opts.fine ? [] : [{sens:anchor, practice:true}]).concat(first, [...first].reverse().map(b=>({...b})));
-sweep = {kind, anchor, center, fine:!!opts.fine, plan, i:0, nPractice: opts.fine?0:1, blocks:[], prev: opts.prev||[], drill: opts.drill||'std', restore: kind==='cam'?S.cam:S.gyro };
+sweep = {kind, anchor, center, fine:!!opts.fine, plan, i:0, nPractice: opts.fine?0:1, blocks:[], prev: opts.prev||[] };
 S.phase=kind; S.check=false; running=true; inputMode = kind==='cam' ? 'finger' : 'gyro';
 unlockAudio(); show(null);
 beginBlock();
-}
-function readFightInputs(){
-const g=(id,lo,hi,d)=>{ const v=Math.round(+$(id).value); return Math.max(lo,Math.min(hi, v||d)); };
-S.jsPct=g('#inJsPct',30,200,100); S.adsCam=g('#inAdsCam',1,300,100); S.adsGyro=g('#inAdsGyro',1,400,300);
-S.layout.js.r = JS_BASE_R*S.jsPct/100; store.set('layout', S.layout);
-['jsPct','adsCam','adsGyro'].forEach(k=>store.set(k,S[k]));
-}
-function startFightSweep(kind){
-readFightInputs();
-const go=()=>startSweep(kind, {drill:'fight', anchor: kind==='cam'?S.adsCam:S.adsGyro});
-store.get('layoutFire', false) ? go() : openLayout(()=>{ store.set('layoutFire', true); go(); });
 }
 function setRawSens(kind, v){ if(kind==='cam') S.cam=v; else S.gyro=v; }   // test-only, not saved
 function beginBlock(){
@@ -1147,11 +731,9 @@ sweep.cur = {sens:b.sens, practice:!!b.practice, trials:null, track:{h:null, v:n
 trials=[]; target=null; trial=null; track=null; trackBall.visible=false;
 const mid = ballAngles(new THREE.Vector3(0, CFG.ballY, -CFG.rowDist));
 view.yaw=0; view.pitch=mid.pitch; currentIdx=-1; jumpBag=[];
-const isFight = sweep.drill==='fight';
-row.visible=!isFight; refreshShadows();
-$('#hudPhase').textContent = sweepLabel(); $('#hudCount').textContent='0'; $('#hudTotal').textContent= isFight ? FIGHT.secs : CFG.sweep.flicks; $('#hudVerdict').textContent='';
+row.visible=true; refreshShadows();
+$('#hudPhase').textContent = sweepLabel(); $('#hudCount').textContent='0'; $('#hudTotal').textContent=CFG.sweep.flicks; $('#hudVerdict').textContent='';
 const bn=$('#banner'); bn.textContent = b.practice ? 'إحماء: جولة تجربة لا تُحسب' : sweepLabel() + ' · استعد'; bn.hidden=false;
-if(isFight){ startFight(); return; }
 spawnTimer = setTimeout(()=>{ if(!running) return; bn.hidden=true; spawnTarget(performance.now()); }, 1200);
 }
 function trackSegments(samples){
@@ -1174,19 +756,15 @@ beginBlock();
 const mean = a => a.length ? a.reduce((x,y)=>x+y,0)/a.length : 0;
 function blockMetrics(b, rs){
 const pick = a => rs ? a.map(()=>a[Math.floor(Math.random()*a.length)]) : a;
-return { tp: median(pick(b.tps)), h: b.track.h&&b.track.h.length ? mean(pick(b.track.h)) : null, v: b.track.v&&b.track.v.length ? mean(pick(b.track.v)) : null,
-d: b.dodge&&b.dodge.length ? mean(pick(b.dodge)) : null,
-f: b.fight&&b.fight.length ? mean(pick(b.fight)) : null };
+return { tp: median(pick(b.tps)), h: b.track.h&&b.track.h.length ? mean(pick(b.track.h)) : null, v: b.track.v&&b.track.v.length ? mean(pick(b.track.v)) : null };
 }
 function scoreBlocks(blocks, rs){
 const m = blocks.map(b=>blockMetrics(b, rs));
 const avg = k => { const v=m.map(x=>x[k]).filter(x=>x!=null); return v.length ? mean(v) : null; };
-if(m.length && m.every(x=>x.f!=null)){ const aF=avg('f')||1; return m.map(x=>x.f/aF); }
-const aTp=avg('tp')||1, aH=avg('h'), aV=avg('v'), aD=avg('d'), W=CFG.sweep;
+const aTp=avg('tp')||1, aH=avg('h'), aV=avg('v'), W=CFG.sweep;
 return m.map(x=>{ let s=W.wFlick*(x.tp/aTp), w=W.wFlick;
 if(aH && x.h!=null){ s+=W.wH*(x.h/aH); w+=W.wH; }
-if(W.wV && aV && x.v!=null){ s+=W.wV*(x.v/aV); w+=W.wV; }
-if(aD && x.d!=null){ s+=W.wD*(x.d/aD); w+=W.wD; }
+if(aV && x.v!=null){ s+=W.wV*(x.v/aV); w+=W.wV; }
 return s/w; });
 }
 function fitQuad(xs, ys){
@@ -1216,24 +794,20 @@ const toSens = x => Math.max(1, Math.min(max, Math.round(anchor*Math.exp(x))));
 const rec = toSens(pk.x), lo = toSens(boots[Math.floor(boots.length*.1)]), hi = toSens(boots[Math.floor(boots.length*.9)]);
 const predict = x => pk.fit ? pk.fit.a + pk.fit.b*x + pk.fit.c*x*x : null;
 const gain = pk.fit ? (predict(pk.x)/predict(0) - 1) : 0;
-const levels = {}; blocks.forEach((b,i)=>{ const L=levels[b.sens]=levels[b.sens]||{sens:b.sens, scores:[], tp:[], h:[], v:[], d:[]};
-const m=blockMetrics(b); L.scores.push(ys[i]); L.tp.push(m.tp); if(m.h!=null) L.h.push(m.h); if(m.v!=null) L.v.push(m.v); if(m.d!=null) L.d.push(m.d); });
-const table = Object.values(levels).sort((a,b)=>a.sens-b.sens).map(L=>({sens:L.sens, score:mean(L.scores), tp:mean(L.tp), h:L.h.length?mean(L.h):null, v:L.v.length?mean(L.v):null, d:L.d.length?mean(L.d):null}));
-const dr = blocks.map(b=>b.drift).filter(Boolean);
-const drift = dr.length ? {abs:mean(dr.map(d=>d.abs)), signed:mean(dr.map(d=>d.signed))} : null;
-const fl={}; blocks.forEach(b=>{ if(!b.fstat) return; const L=fl[b.sens]=fl[b.sens]||{head:[],body:[],shots:[]}; L.head.push(b.fstat.head); L.body.push(b.fstat.body); L.shots.push(b.fstat.shots); });
-table.forEach(t=>{ const L=fl[t.sens]; if(L){ t.fh=mean(L.head); t.fb=mean(L.body); t.fs=mean(L.shots); } });
-return {kind, anchor, rec, lo:Math.min(lo,rec), hi:Math.max(hi,rec), edge:pk.edge, fit:pk.fit, gain, xs, ys, table, blocks, drift};
+const levels = {}; blocks.forEach((b,i)=>{ const L=levels[b.sens]=levels[b.sens]||{sens:b.sens, scores:[], tp:[], h:[], v:[]};
+const m=blockMetrics(b); L.scores.push(ys[i]); L.tp.push(m.tp); if(m.h!=null) L.h.push(m.h); if(m.v!=null) L.v.push(m.v); });
+const table = Object.values(levels).sort((a,b)=>a.sens-b.sens).map(L=>({sens:L.sens, score:mean(L.scores), tp:mean(L.tp), h:L.h.length?mean(L.h):null, v:L.v.length?mean(L.v):null}));
+return {kind, anchor, rec, lo:Math.min(lo,rec), hi:Math.max(hi,rec), edge:pk.edge, fit:pk.fit, gain, xs, ys, table, blocks};
 }
 function endSweep(){
 const sw=sweep, kind=sw.kind, all = sw.prev.concat(sw.blocks);
 const res = analyseSweep(kind, sw.anchor, all);
 res.rounds = all.length; res.fineDone = sw.fine || (S.best[kind] && S.best[kind].fineDone && false);
 if(sw.fine) res.fineDone = true;
+S.best[kind] = res;
+setRawSens(kind, sw.anchor);
 stopPhase();
-if(sw.drill==='fight'){ S.fightBest[kind]=res; $('#phaseCard').innerHTML = fightHTML(kind); }
-else { S.best[kind] = res; $('#phaseCard').innerHTML = sweepHTML(kind); }
-show('#sPhase'); $('#phaseCard').scrollTop=0;
+$('#phaseCard').innerHTML = sweepHTML(kind); show('#sPhase'); $('#phaseCard').scrollTop=0;
 }
 function chartSweep(r){
 const w=600,h=210,pl=46,pr=14,pt=14,pb=30;
@@ -1250,15 +824,6 @@ o+=`<line x1="${X(r.rec)}" x2="${X(r.rec)}" y1="${pt}" y2="${h-pb}" stroke="${C.
 [...new Set(sx.concat([r.rec]))].sort((a,b)=>a-b).forEach(s=>{ o+=`<text x="${X(s)}" y="${h-10}" fill="${s===r.rec?C.accent:C.muted}" font-size="11" text-anchor="middle" font-family="JetBrains Mono,monospace">${s}</text>`; });
 return o+`</svg>`;
 }
-function driftNote(d){
-if(!d) return '';
-const pct=Math.round(d.abs*100), dir = d.signed < -0.05 ? 'للأمام' : d.signed > 0.05 ? 'للخلف' : 'للأمام والخلف';
-if(pct <= 12) return `<div class="note">جويستك ممتاز: إبهامك ينحرف ${pct}% فقط أثناء الدودج، فحركتك يمين ويسار نظيفة.</div>`;
-const tip = pct > 25
-? 'في ببجي هذا يجعلك تمشي <strong>مائلاً</strong> بدل الدودج الجانبي، فيتغيّر بعدك عن الخصم ويهرب الإيم. جرّب <strong>تكبير الجويستك</strong> من إعدادات التخطيط في اللعبة، أو حرّك إبهامك على خط أفقي من منتصفه تماماً.'
-: 'انحراف متوسط. في الدودج السريع قد يجعلك تميل قليلاً. حاول أن تبقي إبهامك على خط أفقي من منتصف الجويستك.';
-return `<div class="note ${pct>25?'bad':'warn'}"><strong>إبهامك على الجويستك ينحرف ${dir} بنسبة ${pct}%</strong> وأنت تعمل دودج. ${tip}</div>`;
-}
 function sweepHTML(kind){
 const r=S.best[kind], name = kind==='cam'?'الكاميرا':'الجايرو';
 const nextBtn = kind==='cam' && !S.gyroOnly ? `<button class="btn primary" id="toGyro">المرحلة 2: الجايرو</button>` : `<button class="btn primary" id="toFinal">النتيجة النهائية</button>`;
@@ -1266,7 +831,7 @@ const diff = r.rec - r.anchor, gainPct = Math.round(r.gain*100);
 const verdict = Math.abs(diff) <= Math.max(2, r.anchor*0.02)
 ? `حساسيتك الحالية ${r.anchor}% هي الأفضل لك تقريباً`
 : `أداؤك أفضل بـ ${r.rec}% من حساسيتك الحالية ${r.anchor}%`;
-const rows = r.table.map(t=>`<tr><td class="num">${t.sens}%${t.sens===r.anchor?' <span style="color:var(--muted)">(الحالية)</span>':''}</td><td class="num">${t.tp.toFixed(2)}</td><td class="num">${t.h!=null?Math.round(t.h*100)+'%':'—'}</td><td class="num">${t.d!=null?Math.round(t.d*100)+'%':'—'}</td><td class="num" style="color:${t.score>=Math.max(...r.table.map(q=>q.score))-1e-9?C.accent:C.fg}">${Math.round(t.score*100)}</td></tr>`).join('');
+const rows = r.table.map(t=>`<tr><td class="num">${t.sens}%${t.sens===r.anchor?' <span style="color:var(--muted)">(الحالية)</span>':''}</td><td class="num">${t.tp.toFixed(2)}</td><td class="num">${t.h!=null?Math.round(t.h*100)+'%':'—'}</td><td class="num">${t.v!=null?Math.round(t.v*100)+'%':'—'}</td><td class="num" style="color:${t.score>=Math.max(...r.table.map(q=>q.score))-1e-9?C.accent:C.fg}">${Math.round(t.score*100)}</td></tr>`).join('');
 return `<div class="eyebrow">نتيجة ${name} · ${r.rounds} جولة عمياء${r.fineDone?' · مع التدقيق':''}</div>
 <div class="grid2">
 <div class="res">
@@ -1278,18 +843,17 @@ ${gainPct>0 && Math.abs(diff)>2 ? `<p style="font-size:13px">تحسّن متوق
 </div>
 <div class="res">
 <div class="label">كيف حسبناها</div>
-<p style="font-size:13.5px">جرّبت ${r.table.length} حساسيات حول حساسيتك، كل واحدة مرتين وأنت لا تعرف أيها. في كل جولة قسنا <strong>سرعة الإصابة مع الدقة</strong>، و<strong>التتبّع</strong>، و<strong>بقاء الإيم على رأس خصم يعمل دودج وكراوتش بينما أنت تعمل مثله</strong> (أكبر وزن: 40%). الرقم المختار هو <strong>قمة منحنى أدائك</strong>، لا نظرية عامة.</p>
+<p style="font-size:13.5px">جرّبت ${r.table.length} حساسيات حول حساسيتك، كل واحدة مرتين وأنت لا تعرف أيها. في كل جولة قسنا <strong>سرعة الإصابة مع الدقة</strong> و<strong>وقت بقاء الإيم على الكرة المتحركة</strong>. الرقم المختار هو <strong>قمة منحنى أدائك</strong>، لا نظرية عامة.</p>
 </div>
 </div>
 ${r.edge ? `<div class="note warn">أفضل أداء لك كان عند طرف المدى الذي جرّبناه (${r.rec}%)، فقد تكون حساسيتك المثالية أبعد قليلاً. وسّع البحث حول هذا الرقم لتتأكد.</div>`:''}
 ${(r.hi-r.lo) > Math.max(8, r.rec*0.08) ? `<div class="note warn">النطاق واسع، أي أن الفرق بين الحساسيات في أدائك صغير أو أن نتائجك تذبذبت. جولة التدقيق تضيّقه.</div>`:''}
-${driftNote(r.drift)}
 ${!S.calibrated[kind]?`<div class="note warn">لم تُدخل قياس البوصلة، فسرعة الالتفاف في الاختبار تقديرية. أدخله في البداية ليطابق الاختبار لعبتك.</div>`:''}
 <div><h3>منحنى أدائك</h3>
 <div class="legend" style="margin:6px 0"><span style="--c:${C.fg}">جولة</span><span style="--c:${C.steel}">المنحنى</span><span style="--c:${C.accent}">الأفضل ونطاق الدقة</span><span style="--c:${C.muted}">حساسيتك الحالية</span></div>
 <div class="chartwrap">${chartSweep(r)}</div></div>
 <div class="chartwrap"><table class="final-table conv">
-<thead><tr><th>الحساسية</th><th>سرعة الإصابة</th><th>تتبّع ←→</th><th>دودج + كراوتش</th><th>النتيجة</th></tr></thead>
+<thead><tr><th>الحساسية</th><th>سرعة الإصابة</th><th>تتبّع ←→</th><th>تتبّع ↑↓</th><th>النتيجة</th></tr></thead>
 <tbody>${rows}</tbody></table></div>
 <div class="actions">
 ${r.edge ? `<button class="btn primary" data-widen="${kind}">وسّع البحث حول ${r.rec}%</button>`
@@ -1615,14 +1179,12 @@ return `<div class="eyebrow">النتيجة النهائية</div>
 <tr><td>الكاميرا ← بدون سكوب (FPP)</td><td class="n">${camV}</td></tr>
 <tr><td>الجايرو ← بدون سكوب (TPP)</td><td class="n">${gyV}</td></tr>
 <tr><td>الجايرو ← بدون سكوب (FPP)</td><td class="n">${gyV}</td></tr>
-${S.fightBest.cam?`<tr><td>ADS ← بدون سكوب (TPP) · إصبع · من اختبار الدودج</td><td class="n">${S.fightBest.cam.rec}%</td></tr>`:''}
-${S.fightBest.gyro?`<tr><td>الجايرو ADS ← بدون سكوب (TPP) · من اختبار الدودج</td><td class="n">${S.fightBest.gyro.rec}%</td></tr>`:''}
 </tbody></table></div>
 <div class="note">ضع الأرقام في اللعبة والعب جولة في ساحة التدريب، ثم أعد الاختبار بالأرقام الجديدة. عندما تقول النتيجة «حركتك الأولى تقف على الكرة» في المرحلتين، فهذه حساسيتك.</div>
 <textarea id="copySrc" readonly style="position:absolute;opacity:0;pointer-events:none;width:1px;height:1px">${esc(text)}</textarea>
 <div class="actions"><button class="btn primary" id="copy">انسخ الأرقام</button><button class="btn ghost" id="again">اختبار جديد</button></div>`;
 }
-const screens=['#sFight','#sDesk','#sHome','#sCamBrief','#sGyroBrief','#sPhase','#sFinal'];
+const screens=['#sDesk','#sHome','#sCamBrief','#sGyroBrief','#sPhase','#sFinal'];
 function show(id){ screens.forEach(s=>$(s).hidden = s!==id); $('#hud').hidden = id!==null; }
 function readInputs(){
 S.cam = Math.max(1,Math.min(300, Math.round(+$('#inCam').value)||100));
@@ -1654,7 +1216,7 @@ unlockAudio();
 row.visible = true; refreshShadows();
 spawnTimer = setTimeout(()=>spawnTarget(performance.now()), 700);
 }
-function stopPhase(){ if(sweep){ setRawSens(sweep.kind, sweep.restore); sweep=null; } if(fight) endFightScene(); if(dodge || enemy.visible) endDodgeScene(); running=false; inputMode='none'; clearTimeout(spawnTimer); track=null; trackBall.visible=false; $('#banner').hidden=true; target=null; trial=null; row.visible=false; tRing.visible=false; balls.forEach(b=>b.mesh.material=tMatIdle); refreshShadows(); }
+function stopPhase(){ if(sweep){ setRawSens(sweep.kind, sweep.anchor); sweep=null; } running=false; inputMode='none'; clearTimeout(spawnTimer); track=null; trackBall.visible=false; $('#banner').hidden=true; target=null; trial=null; row.visible=false; tRing.visible=false; balls.forEach(b=>b.mesh.material=tMatIdle); refreshShadows(); }
 function endPhase(){
 const kind=S.phase, check=S.check; stopPhase();
 const s = summarise(kind);
@@ -1671,7 +1233,6 @@ document.addEventListener('click', e=>{
 const b=e.target.closest('button'); if(!b) return;
 if(b.hasAttribute('data-home')){ stopPhase(); show('#sHome'); return; }
 if(b.dataset.redo){ const k=b.dataset.redo; const r=S.results[k]; if(r && !r.insufficient) setSens(k, r.cur); startPhase(k,false); return; }
-if(b.dataset.fightagain){ startFightSweep(b.dataset.fightagain); return; }
 if(b.dataset.fine){ const k=b.dataset.fine, r=S.best[k]; startSweep(k, {fine:true, anchor:r.anchor, center:r.rec, prev:r.blocks}); return; }
 if(b.dataset.widen){ const k=b.dataset.widen, r=S.best[k]; startSweep(k, {anchor:r.anchor, center:r.rec, prev:r.blocks}); return; }
 if(b.dataset.resweep){ const k=b.dataset.resweep, r=S.best[k]; startSweep(k, {anchor:r.anchor}); return; }
@@ -1688,25 +1249,11 @@ switch(b.id){
 case 'goCam': readInputs(); S.gyroOnly=false; S.results={cam:null,gyro:null}; S.checks={cam:null,gyro:null}; S.conv={cam:null,gyro:null}; S.best={cam:null,gyro:null}; goLandscape(); show('#sCamBrief'); break;
 case 'goGyroOnly': readInputs(); S.gyroOnly=true; S.results={cam:null,gyro:null}; S.checks={cam:null,gyro:null}; S.conv={cam:null,gyro:null}; S.best={cam:null,gyro:null}; goLandscape(); show('#sGyroBrief'); break;
 case 'deskPreview': S.preview=true; show('#sHome'); break;
-case 'startCam': S.layoutDone ? startSweep('cam') : openLayout(()=>startSweep('cam')); break;
-case 'layDone': closeLayout(); break;
-case 'jsFind': readFightInputs(); startFinder(); break;
-case 'findCancel': stopFinder(); show('#sFight'); break;
-case 'findApply': applyFinder(); ctl.fire=true; openLayout(()=>{ ctl.fire=false; store.set('layoutFire', true); show('#sFight'); }); setLayMode('try'); break;
-case 'findAgain': startFinder(); break;
-case 'findBack': stopFinder(); show('#sFight'); break;
-case 'goFight': readInputs(); S.fightBest={cam:null,gyro:null}; $('#inJsPct').value=store.get('jsPct',100); $('#inAdsCam').value=store.get('adsCam',S.cam); $('#inAdsGyro').value=store.get('adsGyro',S.gyro); goLandscape(); show('#sFight'); break;
-case 'fightCam': startFightSweep('cam'); break;
-case 'fightGyro': readFightInputs(); S.nextGyro='fight'; show('#sGyroBrief'); break;
-case 'openLayout2': readFightInputs(); ctl.fire=true; openLayout(()=>{ ctl.fire=false; store.set('layoutFire', true); show('#sFight'); }); break;
-case 'layMove': setLayMode('move'); break;
-case 'layTry': setLayMode('try'); break;
-case 'layReset': S.layout=JSON.parse(JSON.stringify(LAYOUT_DEFAULT)); $('#jsSize').value=Math.round(S.layout.js.r*100); store.set('layout',S.layout); break;
-case 'openLayout': openLayout(()=>show(b.dataset.back||'#sCamBrief')); break;
+case 'startCam': startSweep('cam'); break;
 case 'toGyro': show('#sGyroBrief'); break;
 case 'enableGyro': enableGyro(); break;
 case 'recal': startCal(); break;
-case 'startGyro': if(S.nextGyro==='fight'){ S.nextGyro=null; startFightSweep('gyro'); break; } S.layoutDone ? startSweep('gyro') : openLayout(()=>startSweep('gyro')); break;
+case 'startGyro': startSweep('gyro'); break;
 case 'skipGyro': case 'toFinal': toFinal(); break;
 case 'quit': stopPhase(); show('#sHome'); break;
 case 'again': show('#sHome'); break;
@@ -1750,32 +1297,20 @@ hx.save(); hx.lineCap='round';
 const xh=()=>{ const a=6,b=15; hx.beginPath(); hx.moveTo(cx-b,cy);hx.lineTo(cx-a,cy);hx.moveTo(cx+a,cy);hx.lineTo(cx+b,cy);hx.moveTo(cx,cy-b);hx.lineTo(cx,cy-a);hx.moveTo(cx,cy+a);hx.lineTo(cx,cy+b);hx.stroke(); };
 hx.strokeStyle='rgba(0,0,0,.5)'; hx.lineWidth=4; xh(); hx.strokeStyle='#f5f8fb'; hx.lineWidth=2; xh();
 hx.fillStyle='#ff3b2f'; hx.beginPath(); hx.arc(cx,cy,2.4,0,7); hx.fill(); hx.restore();
-drawControls();
-drawHitmarker(now);
-drawFinder();
 }
 let lastT=performance.now(), prevYaw=0, prevPitch=0, sway={x:0,y:0}, idleYaw=0;
 function frame(now){
 const dt=Math.min(.05,(now-lastT)/1000); lastT=now;
 if(running && trial) sampleTrial(now, false);
 if(running && track) updateTracking(now);
-if(running && dodge) updateDodge(now);
-if(running && fight) updateFight(now);
-if(ctl.editing){
-stepSelf(dt);
-if(ctl.mode!=='try'){ const a=ballAngles(eHead.getWorldPosition(new THREE.Vector3())); view.yaw=a.yaw; view.pitch=a.pitch; }
-const d=driftStats(), z=ctl.selfZ||0; $('#driftNow').textContent = (d ? Math.round(d.abs*100)+'%' : '—') + (Math.abs(z)>.05 ? ` · ${z<0?'للأمام':'للخلف'} ${Math.abs(z).toFixed(1)}م` : '');
-$('#driftNow').style.color = !d ? C.fg : d.abs>.25 ? C.bad : d.abs>.12 ? C.accent : C.good;
-}
-else if(!running){ idleYaw += dt*4; view.yaw = idleYaw; view.pitch += (-2-view.pitch)*dt; }
+if(!running){ idleYaw += dt*4; view.yaw = idleYaw; view.pitch += (-2-view.pitch)*dt; }
 applyView();
 const vy = wrap(view.yaw-prevYaw)/Math.max(dt,1e-3), vp=(view.pitch-prevPitch)/Math.max(dt,1e-3);
 prevYaw=view.yaw; prevPitch=view.pitch;
 sway.x += (Math.max(-1,Math.min(1,-vy/220))-sway.x)*Math.min(1,dt*10);
 sway.y += (Math.max(-1,Math.min(1,-vp/220))-sway.y)*Math.min(1,dt*10);
 const br = Math.sin(now/1100);
-gunKick *= Math.pow(.0005, dt);
-gun.position.set(GUN_BASE.x + sway.x*.025, GUN_BASE.y + sway.y*.02 + br*.003, GUN_BASE.z + gunKick);
+gun.position.set(GUN_BASE.x + sway.x*.025, GUN_BASE.y + sway.y*.02 + br*.003, GUN_BASE.z);
 gun.rotation.set(sway.y*.06 + br*.004, .05 + sway.x*.08, sway.x*.05);
 if(target){ const k=Math.min(1,(now-target.born)/180), pulse=1+Math.sin(now/120)*.04; tRing.scale.setScalar((1.6-.6*(1-Math.pow(1-k,3)))*pulse); tRing.lookAt(camera.position); }
 if(burstT0){ const age=(now-burstT0)/1000;
@@ -1791,7 +1326,7 @@ renderer.compile(scene, camera);
 row.visible=false; tRing.visible=false; burstGroup.visible=false; balls.forEach(b=>b.mesh.material=tMatIdle);
 refreshShadows();
 requestAnimationFrame(t=>{ lastT=t; frame(t); $('#loading').hidden=true; show(isTouch ? '#sHome' : '#sDesk'); });
-window.__miyar = { analyseThumb, finderHTML, startFinder, get finder(){ return finder; }, fightHTML, startFightSweep, get fight(){ return fight; }, ctl, openLayout, closeLayout, startDodge, get dodge(){ return dodge; }, analyseSweep, startSweep, get sweep(){ return sweep; }, sweepHTML, recordRound, newConv, convergeHTML, onMotion, analyseTrack, combineTracking, startTracking, get track(){ return track; }, get trackRes(){ return trackRes; }, get cal(){ return cal; }, get trials(){ return trials; }, get target(){ return target; }, view, S, analyse, endPhase, startPhase, renderer };
+window.__miyar = { analyseSweep, startSweep, get sweep(){ return sweep; }, sweepHTML, recordRound, newConv, convergeHTML, onMotion, analyseTrack, combineTracking, startTracking, get track(){ return track; }, get trackRes(){ return trackRes; }, get cal(){ return cal; }, get trials(){ return trials; }, get target(){ return target; }, view, S, analyse, endPhase, startPhase, renderer };
 })();
 </script>
 </body>
