@@ -149,7 +149,7 @@ svg.chart{width:100%;height:auto;display:block;min-width:320px}
 <h1>معيار الكلوز</h1>
 <p>لا نخمّن حساسيتك من نظرية. نجرّبك <strong>بعدة حساسيات حول حساسيتك الحالية</strong> وأنت لا تعرف أيها، ونقيس أين <strong>تصيب أسرع وأدق وتتبع أفضل</strong>، ثم نأخذ <strong>قمة منحنى أدائك</strong>. الاختبار بدون رمي.</p>
 <div class="steps">
-<div class="step"><span class="tag">المرحلة 1</span><h3>الكاميرا بالإصبع</h3><p>11 جولة قصيرة (حوالي 4 دقائق): 8 كرات ثابتة ثم كرة يمين ويسار وكرة فوق وتحت.</p></div>
+<div class="step"><span class="tag">المرحلة 1</span><h3>الكاميرا بالإصبع</h3><p>11 جولة قصيرة (حوالي 5 دقائق): 8 كرات ثابتة، ثم كرة يمين ويسار، ثم <strong>خصم يعمل دودج وكراوتش وأنت كذلك</strong>.</p></div>
 <div class="step"><span class="tag">المرحلة 2</span><h3>الجايرو بالجهاز</h3><p>نفس الجولات، بتحريك الهاتف نفسه والسحب معطّل.</p></div>
 <div class="step"><span class="tag">التدقيق</span><h3>بالملّي</h3><p>6 جولات بحساسيات قريبة جداً حول أفضل رقم، لتضييق النطاق.</p></div>
 </div>
@@ -222,8 +222,8 @@ svg.chart{width:100%;height:auto;display:block;min-width:320px}
 <div class="eyebrow">المرحلة 1 من 2</div>
 <h2>الكاميرا بالإصبع</h2>
 <p>11 جولة قصيرة، والحساسية <strong>تتغيّر بين الجولات دون أن نخبرك</strong>. هذا مقصود، العب بشكل طبيعي في كل جولة. الجولة الأولى إحماء لا تُحسب.</p>
-<p>في كل جولة: <strong>8 كرات ثابتة</strong>، أصبها <strong>بأسرع وأدق ما تستطيع</strong> كأنها رأس خصم، ثم <strong>كرة يمين ويسار</strong> و<strong>كرة فوق وتحت</strong> لمدة 5 ثوانٍ لكل واحدة، أبقِ الإيم عليها.</p>
-<p>المدة حوالي 4 دقائق. العب بجدية كأنك في مباراة، فالنتيجة من أدائك أنت.</p>
+<p>في كل جولة: <strong>8 كرات ثابتة</strong>، أصبها <strong>بأسرع وأدق ما تستطيع</strong> كأنها رأس خصم، ثم <strong>كرة يمين ويسار</strong> 5 ثوانٍ، ثم <strong>دودج + كراوتش</strong> 8 ثوانٍ: خصم يتحرك ويجلس ويقوم، والشاشة تتحرك وحدها كأنك تعمل دودج وكراوتش أنت أيضاً. <strong>أبقِ الإيم على رأسه</strong>.</p>
+<p>المدة حوالي 5 دقائق. العب بجدية كأنك في مباراة، فالنتيجة من أدائك أنت.</p>
 <div class="actions"><button class="btn primary" id="startCam">جاهز</button><button class="btn ghost" data-home>رجوع</button></div>
 </div>
 </section>
@@ -278,7 +278,7 @@ const CFG = {
 trials: 20, warmup: 3, checkTrials: 12,
 convStep: 10, convTolPct: .03, convTolMin: 2, convStreak: 2, convMax: 8,
 sweep: { levels:[.85,.92,1,1.08,1.15], fine:[.96,1,1.04], flicks:8, warm:1, trackSecs:5, boot:400,
-wFlick:.6, wH:.25, wV:.15 },
+wFlick:.4, wH:.2, wV:0, wD:.4 },   // dodge+crouch drill weighs as much as the flicks
 camDegPerWidth: 170,
 gyroRatio: 1.0,
 hFov: 90, eye: 1.7,
@@ -650,8 +650,7 @@ const axis=track.axis;
 if(sweep){
 sweep.cur.track[axis] = trackSegments(track.samples);
 track=null; trackBall.visible=false; $('#banner').hidden=true; playHit();
-if(axis==='h') spawnTimer=setTimeout(()=>startTracking('v'), 500);
-else spawnTimer=setTimeout(endBlock, 300);
+spawnTimer=setTimeout(startDodge, 500);
 return;
 }
 trackRes[axis]=analyseTrack(track.samples, axis);
@@ -707,6 +706,76 @@ s.next=Math.max(1,Math.min(max,Math.round(s.cur/clampK(kc))));
 s.nLo=Math.max(1,Math.round(s.cur/clampK(kc*s.hi/s.med))); s.nHi=Math.min(max,Math.round(s.cur/clampK(kc*s.lo/s.med)));
 return s;
 }
+const DODGE = { secs:8, lead:0.9, dist:7, headR:.13,
+enemy:{amp:1.6, speed:3.2, flip:[.35,.9], crouch:[.45,1.1], seed:9173},
+self:{amp:.7, speed:2.6, flip:[.3,.8], crouch:[.3,.6], seed:4421},
+standHead:1.62, crouchHead:1.12, eyeStand:CFG.eye, eyeCrouch:1.2 };
+const enemyMat = new THREE.MeshStandardMaterial({color:0x4d5a3c, roughness:.85});
+const headMat = new THREE.MeshStandardMaterial({color:0xd9a06a, roughness:.6, emissive:0x2a1200});
+const headMatOn = new THREE.MeshStandardMaterial({color:0xffc08a, roughness:.5, emissive:0x7a3a00});
+[enemyMat, headMat, headMatOn].forEach(linearize);
+const enemy = new THREE.Group(); enemy.visible=false; scene.add(enemy);
+const eBody = new THREE.Mesh(cyl(.2,.24,1,14), enemyMat); eBody.castShadow=true; enemy.add(eBody);
+const eHead = new THREE.Mesh(new THREE.SphereGeometry(DODGE.headR,24,16), headMat); eHead.castShadow=true; enemy.add(eHead);
+const eLegs = new THREE.Mesh(cyl(.17,.15,1,12), new THREE.MeshStandardMaterial({color:0x2f3328, roughness:.9})); eLegs.castShadow=true; enemy.add(eLegs);
+linearize(eLegs.material);
+function moveSeries(cfg){
+const r=rnd(cfg.seed), dt=.01, n=Math.ceil((DODGE.secs+DODGE.lead+1)/dt), xs=new Float32Array(n), cs=new Float32Array(n);
+let x=0, v=0, dir=r()<.5?-1:1, nextFlip=cfg.flip[0]+r()*(cfg.flip[1]-cfg.flip[0]);
+let c=0, cTarget=0, nextC=cfg.crouch[0]+r()*(cfg.crouch[1]-cfg.crouch[0]);
+for(let i=0;i<n;i++){ const t=i*dt;
+if(t>=nextFlip || (Math.abs(x)>=cfg.amp && Math.sign(x)===dir)){ dir=-dir; nextFlip=t+cfg.flip[0]+r()*(cfg.flip[1]-cfg.flip[0]); }
+v += Math.max(-20*dt, Math.min(20*dt, dir*cfg.speed - v)); x += v*dt;
+if(t>=nextC){ cTarget = cTarget ? 0 : 1; nextC = t+cfg.crouch[0]+r()*(cfg.crouch[1]-cfg.crouch[0]); }
+c += (cTarget-c)*Math.min(1, dt/.07);
+xs[i]=x; cs[i]=c; }
+return {xs, cs};
+}
+const DSER = {enemy: moveSeries(DODGE.enemy), self: moveSeries(DODGE.self)};
+let dodge=null;
+function placeDodge(t){
+const i=Math.max(0, Math.min(DSER.enemy.xs.length-1, Math.round(t/.01)));
+const ex=DSER.enemy.xs[i], ec=DSER.enemy.cs[i], sx=DSER.self.xs[i], sc=DSER.self.cs[i];
+camera.position.set(sx, DODGE.eyeStand + (DODGE.eyeCrouch-DODGE.eyeStand)*sc, 0);
+const headY = DODGE.standHead + (DODGE.crouchHead-DODGE.standHead)*ec;
+const legH = .8 - .35*ec, bodyH = headY - DODGE.headR - legH;
+enemy.position.set(ex, 0, -DODGE.dist);
+eLegs.scale.y=legH; eLegs.position.y=legH/2;
+eBody.scale.y=Math.max(.2,bodyH); eBody.position.y=legH+bodyH/2;
+eHead.position.y=headY;
+return new THREE.Vector3(ex, headY, -DODGE.dist);
+}
+function startDodge(){
+if(!running) return;
+row.visible=false; trackBall.visible=false; tRing.visible=false;
+enemy.visible=true; refreshShadows();
+const now=performance.now(); dodge={t0:now, samples:[]};
+const head=placeDodge(0), a=ballAngles(head); view.yaw=a.yaw; view.pitch=a.pitch;
+$('#hudPhase').textContent = (sweep ? sweepLabel()+' · ' : '') + 'دودج + كراوتش';
+$('#hudCount').textContent='0'; $('#hudTotal').textContent=DODGE.secs; $('#hudVerdict').textContent='';
+const bn=$('#banner'); bn.textContent='الخصم يتحرك ويجلس، وأنت كذلك. أبقِ الإيم على الرأس'; bn.hidden=false;
+}
+function updateDodge(now){
+const m=(now-dodge.t0)/1000 - DODGE.lead;
+const head=placeDodge(Math.max(0,m));
+if(m<0) return;
+$('#banner').hidden = m > .7;
+const a=ballAngles(head), rad=Math.atan(DODGE.headR/a.d)/DEG;
+const err=Math.hypot(wrap(view.yaw-a.yaw), view.pitch-a.pitch);
+const g = err<=rad ? 1 : Math.max(0, 1-(err-rad)/(2*rad));
+eHead.material = err<=rad ? headMatOn : headMat;
+dodge.samples.push({t:m, g});
+$('#hudCount').textContent = Math.min(DODGE.secs, Math.floor(m));
+if(m >= DODGE.secs) finishDodge();
+}
+function endDodgeScene(){ dodge=null; enemy.visible=false; camera.position.set(0, CFG.eye, 0); $('#banner').hidden=true; }
+function finishDodge(){
+const segs=[]; let cur=null;
+for(const s of dodge.samples){ if(s.t<.3) continue; const k=Math.floor(s.t/.5); if(!cur||cur.k!==k){ cur={k,sum:0,n:0}; segs.push(cur); } cur.sum+=s.g; cur.n++; }
+const res = segs.filter(x=>x.n).map(x=>x.sum/x.n);
+endDodgeScene(); playHit();
+if(sweep){ sweep.cur.dodge = res; spawnTimer=setTimeout(endBlock, 300); }
+}
 let sweep = null;
 const shuffle = a => { a=[...a]; for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
 function sweepLabel(){ const b=sweep.plan[sweep.i]; return b.practice ? 'إحماء' : `جولة ${sweep.i - sweep.nPractice + 1} من ${sweep.plan.length - sweep.nPractice}`; }
@@ -756,15 +825,17 @@ beginBlock();
 const mean = a => a.length ? a.reduce((x,y)=>x+y,0)/a.length : 0;
 function blockMetrics(b, rs){
 const pick = a => rs ? a.map(()=>a[Math.floor(Math.random()*a.length)]) : a;
-return { tp: median(pick(b.tps)), h: b.track.h&&b.track.h.length ? mean(pick(b.track.h)) : null, v: b.track.v&&b.track.v.length ? mean(pick(b.track.v)) : null };
+return { tp: median(pick(b.tps)), h: b.track.h&&b.track.h.length ? mean(pick(b.track.h)) : null, v: b.track.v&&b.track.v.length ? mean(pick(b.track.v)) : null,
+d: b.dodge&&b.dodge.length ? mean(pick(b.dodge)) : null };
 }
 function scoreBlocks(blocks, rs){
 const m = blocks.map(b=>blockMetrics(b, rs));
 const avg = k => { const v=m.map(x=>x[k]).filter(x=>x!=null); return v.length ? mean(v) : null; };
-const aTp=avg('tp')||1, aH=avg('h'), aV=avg('v'), W=CFG.sweep;
+const aTp=avg('tp')||1, aH=avg('h'), aV=avg('v'), aD=avg('d'), W=CFG.sweep;
 return m.map(x=>{ let s=W.wFlick*(x.tp/aTp), w=W.wFlick;
 if(aH && x.h!=null){ s+=W.wH*(x.h/aH); w+=W.wH; }
-if(aV && x.v!=null){ s+=W.wV*(x.v/aV); w+=W.wV; }
+if(W.wV && aV && x.v!=null){ s+=W.wV*(x.v/aV); w+=W.wV; }
+if(aD && x.d!=null){ s+=W.wD*(x.d/aD); w+=W.wD; }
 return s/w; });
 }
 function fitQuad(xs, ys){
@@ -794,9 +865,9 @@ const toSens = x => Math.max(1, Math.min(max, Math.round(anchor*Math.exp(x))));
 const rec = toSens(pk.x), lo = toSens(boots[Math.floor(boots.length*.1)]), hi = toSens(boots[Math.floor(boots.length*.9)]);
 const predict = x => pk.fit ? pk.fit.a + pk.fit.b*x + pk.fit.c*x*x : null;
 const gain = pk.fit ? (predict(pk.x)/predict(0) - 1) : 0;
-const levels = {}; blocks.forEach((b,i)=>{ const L=levels[b.sens]=levels[b.sens]||{sens:b.sens, scores:[], tp:[], h:[], v:[]};
-const m=blockMetrics(b); L.scores.push(ys[i]); L.tp.push(m.tp); if(m.h!=null) L.h.push(m.h); if(m.v!=null) L.v.push(m.v); });
-const table = Object.values(levels).sort((a,b)=>a.sens-b.sens).map(L=>({sens:L.sens, score:mean(L.scores), tp:mean(L.tp), h:L.h.length?mean(L.h):null, v:L.v.length?mean(L.v):null}));
+const levels = {}; blocks.forEach((b,i)=>{ const L=levels[b.sens]=levels[b.sens]||{sens:b.sens, scores:[], tp:[], h:[], v:[], d:[]};
+const m=blockMetrics(b); L.scores.push(ys[i]); L.tp.push(m.tp); if(m.h!=null) L.h.push(m.h); if(m.v!=null) L.v.push(m.v); if(m.d!=null) L.d.push(m.d); });
+const table = Object.values(levels).sort((a,b)=>a.sens-b.sens).map(L=>({sens:L.sens, score:mean(L.scores), tp:mean(L.tp), h:L.h.length?mean(L.h):null, v:L.v.length?mean(L.v):null, d:L.d.length?mean(L.d):null}));
 return {kind, anchor, rec, lo:Math.min(lo,rec), hi:Math.max(hi,rec), edge:pk.edge, fit:pk.fit, gain, xs, ys, table, blocks};
 }
 function endSweep(){
@@ -831,7 +902,7 @@ const diff = r.rec - r.anchor, gainPct = Math.round(r.gain*100);
 const verdict = Math.abs(diff) <= Math.max(2, r.anchor*0.02)
 ? `حساسيتك الحالية ${r.anchor}% هي الأفضل لك تقريباً`
 : `أداؤك أفضل بـ ${r.rec}% من حساسيتك الحالية ${r.anchor}%`;
-const rows = r.table.map(t=>`<tr><td class="num">${t.sens}%${t.sens===r.anchor?' <span style="color:var(--muted)">(الحالية)</span>':''}</td><td class="num">${t.tp.toFixed(2)}</td><td class="num">${t.h!=null?Math.round(t.h*100)+'%':'—'}</td><td class="num">${t.v!=null?Math.round(t.v*100)+'%':'—'}</td><td class="num" style="color:${t.score>=Math.max(...r.table.map(q=>q.score))-1e-9?C.accent:C.fg}">${Math.round(t.score*100)}</td></tr>`).join('');
+const rows = r.table.map(t=>`<tr><td class="num">${t.sens}%${t.sens===r.anchor?' <span style="color:var(--muted)">(الحالية)</span>':''}</td><td class="num">${t.tp.toFixed(2)}</td><td class="num">${t.h!=null?Math.round(t.h*100)+'%':'—'}</td><td class="num">${t.d!=null?Math.round(t.d*100)+'%':'—'}</td><td class="num" style="color:${t.score>=Math.max(...r.table.map(q=>q.score))-1e-9?C.accent:C.fg}">${Math.round(t.score*100)}</td></tr>`).join('');
 return `<div class="eyebrow">نتيجة ${name} · ${r.rounds} جولة عمياء${r.fineDone?' · مع التدقيق':''}</div>
 <div class="grid2">
 <div class="res">
@@ -843,7 +914,7 @@ ${gainPct>0 && Math.abs(diff)>2 ? `<p style="font-size:13px">تحسّن متوق
 </div>
 <div class="res">
 <div class="label">كيف حسبناها</div>
-<p style="font-size:13.5px">جرّبت ${r.table.length} حساسيات حول حساسيتك، كل واحدة مرتين وأنت لا تعرف أيها. في كل جولة قسنا <strong>سرعة الإصابة مع الدقة</strong> و<strong>وقت بقاء الإيم على الكرة المتحركة</strong>. الرقم المختار هو <strong>قمة منحنى أدائك</strong>، لا نظرية عامة.</p>
+<p style="font-size:13.5px">جرّبت ${r.table.length} حساسيات حول حساسيتك، كل واحدة مرتين وأنت لا تعرف أيها. في كل جولة قسنا <strong>سرعة الإصابة مع الدقة</strong>، و<strong>التتبّع</strong>، و<strong>بقاء الإيم على رأس خصم يعمل دودج وكراوتش بينما أنت تعمل مثله</strong> (أكبر وزن: 40%). الرقم المختار هو <strong>قمة منحنى أدائك</strong>، لا نظرية عامة.</p>
 </div>
 </div>
 ${r.edge ? `<div class="note warn">أفضل أداء لك كان عند طرف المدى الذي جرّبناه (${r.rec}%)، فقد تكون حساسيتك المثالية أبعد قليلاً. وسّع البحث حول هذا الرقم لتتأكد.</div>`:''}
@@ -853,7 +924,7 @@ ${!S.calibrated[kind]?`<div class="note warn">لم تُدخل قياس البو�
 <div class="legend" style="margin:6px 0"><span style="--c:${C.fg}">جولة</span><span style="--c:${C.steel}">المنحنى</span><span style="--c:${C.accent}">الأفضل ونطاق الدقة</span><span style="--c:${C.muted}">حساسيتك الحالية</span></div>
 <div class="chartwrap">${chartSweep(r)}</div></div>
 <div class="chartwrap"><table class="final-table conv">
-<thead><tr><th>الحساسية</th><th>سرعة الإصابة</th><th>تتبّع ←→</th><th>تتبّع ↑↓</th><th>النتيجة</th></tr></thead>
+<thead><tr><th>الحساسية</th><th>سرعة الإصابة</th><th>تتبّع ←→</th><th>دودج + كراوتش</th><th>النتيجة</th></tr></thead>
 <tbody>${rows}</tbody></table></div>
 <div class="actions">
 ${r.edge ? `<button class="btn primary" data-widen="${kind}">وسّع البحث حول ${r.rec}%</button>`
@@ -1216,7 +1287,7 @@ unlockAudio();
 row.visible = true; refreshShadows();
 spawnTimer = setTimeout(()=>spawnTarget(performance.now()), 700);
 }
-function stopPhase(){ if(sweep){ setRawSens(sweep.kind, sweep.anchor); sweep=null; } running=false; inputMode='none'; clearTimeout(spawnTimer); track=null; trackBall.visible=false; $('#banner').hidden=true; target=null; trial=null; row.visible=false; tRing.visible=false; balls.forEach(b=>b.mesh.material=tMatIdle); refreshShadows(); }
+function stopPhase(){ if(sweep){ setRawSens(sweep.kind, sweep.anchor); sweep=null; } if(dodge || enemy.visible) endDodgeScene(); running=false; inputMode='none'; clearTimeout(spawnTimer); track=null; trackBall.visible=false; $('#banner').hidden=true; target=null; trial=null; row.visible=false; tRing.visible=false; balls.forEach(b=>b.mesh.material=tMatIdle); refreshShadows(); }
 function endPhase(){
 const kind=S.phase, check=S.check; stopPhase();
 const s = summarise(kind);
@@ -1303,6 +1374,7 @@ function frame(now){
 const dt=Math.min(.05,(now-lastT)/1000); lastT=now;
 if(running && trial) sampleTrial(now, false);
 if(running && track) updateTracking(now);
+if(running && dodge) updateDodge(now);
 if(!running){ idleYaw += dt*4; view.yaw = idleYaw; view.pitch += (-2-view.pitch)*dt; }
 applyView();
 const vy = wrap(view.yaw-prevYaw)/Math.max(dt,1e-3), vp=(view.pitch-prevPitch)/Math.max(dt,1e-3);
@@ -1326,7 +1398,7 @@ renderer.compile(scene, camera);
 row.visible=false; tRing.visible=false; burstGroup.visible=false; balls.forEach(b=>b.mesh.material=tMatIdle);
 refreshShadows();
 requestAnimationFrame(t=>{ lastT=t; frame(t); $('#loading').hidden=true; show(isTouch ? '#sHome' : '#sDesk'); });
-window.__miyar = { analyseSweep, startSweep, get sweep(){ return sweep; }, sweepHTML, recordRound, newConv, convergeHTML, onMotion, analyseTrack, combineTracking, startTracking, get track(){ return track; }, get trackRes(){ return trackRes; }, get cal(){ return cal; }, get trials(){ return trials; }, get target(){ return target; }, view, S, analyse, endPhase, startPhase, renderer };
+window.__miyar = { startDodge, get dodge(){ return dodge; }, analyseSweep, startSweep, get sweep(){ return sweep; }, sweepHTML, recordRound, newConv, convergeHTML, onMotion, analyseTrack, combineTracking, startTracking, get track(){ return track; }, get trackRes(){ return trackRes; }, get cal(){ return cal; }, get trials(){ return trials; }, get target(){ return target; }, view, S, analyse, endPhase, startPhase, renderer };
 })();
 </script>
 </body>
