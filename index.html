@@ -159,67 +159,8 @@ svg.chart{width:100%;height:auto;display:block;min-width:320px}
 <div class="fields">
 <div class="field" style="grid-column:1/-1">
 <label for="inDevice">جهازك</label>
-<div class="inp"><select id="inDevice">
-<optgroup label="آيفون">
-<option value="iphone-16pm">iPhone 16 Pro Max · 6.9 إنش</option>
-<option value="iphone-67">iPhone 15 Pro Max · 15 Plus · 16 Plus · 14 Pro Max · 6.7 إنش</option>
-<option value="iphone-pm12">iPhone 14 Plus · 13 Pro Max · 12 Pro Max · 6.7 إنش</option>
-<option value="iphone-16p">iPhone 16 Pro · 6.3 إنش</option>
-<option value="iphone-61">iPhone 16 · 15 · 15 Pro · 14 Pro · 6.1 إنش</option>
-<option value="iphone-61b">iPhone 14 · 13 · 13 Pro · 12 · 12 Pro · 6.1 إنش</option>
-<option value="iphone-11">iPhone 11 · XR · 11 Pro Max · XS Max</option>
-<option value="iphone-mini">iPhone 13 mini · 12 mini · 11 Pro · X · XS</option>
-<option value="iphone-se">iPhone SE · 8 · 7</option>
-</optgroup>
-<optgroup label="آيباد">
-<option value="ipad-13">iPad Pro 13 · 12.9 · iPad Air 13</option>
-<option value="ipad-11">iPad Pro 11</option>
-<option value="ipad-air">iPad Air 11 · 10.9 · iPad 10 · 11</option>
-<option value="ipad-9">iPad 9 · 8 · 10.2 إنش</option>
-<option value="ipad-mini">iPad mini 6 · 7</option>
-</optgroup>
-<optgroup label="سامسونج">
-<option value="s25u">Galaxy S25 Ultra</option>
-<option value="s24u">Galaxy S24 Ultra</option>
-<option value="s23u">Galaxy S23 Ultra · S22 Ultra</option>
-<option value="s25">Galaxy S25 · S25+ · S25 Edge</option>
-<option value="s24">Galaxy S24 · S24+ · S24 FE</option>
-<option value="s23">Galaxy S23 · S23+ · S23 FE · S22</option>
-<option value="a55">Galaxy A55 · A56 · A54</option>
-<option value="a35">Galaxy A35 · A36 · A34</option>
-<option value="a15">Galaxy A15 · A16 · A25 · A26 · A05</option>
-<option value="zfold">Galaxy Z Fold · Z Flip</option>
-<option value="tabs">Galaxy Tab S9 · S10 · S8</option>
-<option value="taba">Galaxy Tab A9 · A8</option>
-</optgroup>
-<optgroup label="شاومي · ريدمي · بوكو">
-<option value="x14">Xiaomi 15 · 14 · 14T</option>
-<option value="x13">Xiaomi 13 · 13T · 12</option>
-<option value="rn14">Redmi Note 14 · 14 Pro</option>
-<option value="rn13">Redmi Note 13 · 13 Pro</option>
-<option value="rn12">Redmi Note 12 · 12 Pro</option>
-<option value="redmi">Redmi 13 · 13C · 14C · 12</option>
-<option value="pocof">POCO F7 · F6 · F5</option>
-<option value="pocox">POCO X7 · X6 · X5 Pro</option>
-<option value="xpad">Xiaomi Pad 7 · Pad 6 · Redmi Pad</option>
-</optgroup>
-<optgroup label="هواتف ألعاب">
-<option value="rog">ASUS ROG Phone 9 · 8 · 7</option>
-<option value="redmagic">RedMagic 10 Pro · 9 Pro</option>
-<option value="blackshark">Black Shark 5 · 4</option>
-</optgroup>
-<optgroup label="شركات أخرى">
-<option value="oneplus">OnePlus 13 · 12 · Nord</option>
-<option value="pixel">Google Pixel 9 · 8</option>
-<option value="tecno">Tecno Camon · Pova · Spark</option>
-<option value="infinix">Infinix GT 20 · Hot · Note</option>
-<option value="realme">Realme GT · 13 · 12</option>
-<option value="huawei">Huawei · Honor</option>
-<option value="oppo">Oppo · Vivo</option>
-<option value="android-phone">هاتف أندرويد آخر</option>
-<option value="android-tab">تابلت أندرويد آخر</option>
-</optgroup>
-</select></div>
+<div class="inp"><input id="devSearch" type="search" placeholder="ابحث: S24، Redmi Note 13، iPhone 15، ROG…" style="font-family:var(--f-body);font-size:15px;direction:rtl;text-align:right" autocomplete="off"></div>
+<div class="inp"><select id="inDevice"></select><span class="unit" id="devCount" style="font-size:12px;white-space:nowrap"></span></div>
 <small id="devHint">اكتشفنا جهازك من مقاس الشاشة، غيّره إن كان خطأ.</small>
 </div>
 <div class="field">
@@ -352,32 +293,117 @@ const isIPad = /iPad/.test(UA) || (/Macintosh/.test(UA) && navigator.maxTouchPoi
 const isIPhone = /iPhone|iPod/.test(UA);
 const isTouch = navigator.maxTouchPoints > 0 || matchMedia('(pointer:coarse)').matches;
 const standalone = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+// ---- device catalog: brand → [id, label]; ids are stable (saved choice + model-code detection use them) ----
+const DEVICES = [
+['آيفون', [
+['iphone-16pm','iPhone 16 Pro Max · 6.9 إنش'],['iphone-67','iPhone 15 Pro Max · 6.7 إنش'],['iphone-16plus','iPhone 16 Plus · 15 Plus · 6.7 إنش'],
+['iphone-14pm','iPhone 14 Pro Max · 6.7 إنش'],['iphone-pm12','iPhone 14 Plus · 13 Pro Max · 12 Pro Max'],['iphone-16p','iPhone 16 Pro · 6.3 إنش'],
+['iphone-16','iPhone 16 · 6.1 إنش'],['iphone-61','iPhone 15 · 15 Pro · 14 Pro · 6.1 إنش'],['iphone-16e','iPhone 16e'],
+['iphone-61b','iPhone 14 · 13 · 13 Pro · 6.1 إنش'],['iphone-12','iPhone 12 · 12 Pro · 6.1 إنش'],['iphone-11','iPhone 11 · XR'],
+['iphone-11pm','iPhone 11 Pro Max · XS Max'],['iphone-mini','iPhone 13 mini · 12 mini'],['iphone-11p','iPhone 11 Pro · XS · X'],
+['iphone-se','iPhone SE 2/3 · 8 · 7'],['iphone-8p','iPhone 8 Plus · 7 Plus']]],
+['آيباد', [
+['ipad-13','iPad Pro 13 (M4) · 12.9'],['ipad-air13','iPad Air 13'],['ipad-11','iPad Pro 11'],['ipad-air','iPad Air 11 · 10.9'],
+['ipad-10','iPad 10 · 11 · 10.9 إنش'],['ipad-9','iPad 9 · 8 · 7 · 10.2 إنش'],['ipad-mini','iPad mini 6 · 7'],['ipad-mini5','iPad mini 5']]],
+['سامسونج Galaxy S', [
+['s25u','Galaxy S25 Ultra'],['s25','Galaxy S25 · S25+ · S25 Edge'],['s24u','Galaxy S24 Ultra'],['s24','Galaxy S24 · S24+'],['s24fe','Galaxy S24 FE'],
+['s23u','Galaxy S23 Ultra'],['s23','Galaxy S23 · S23+'],['s23fe','Galaxy S23 FE'],['s22u','Galaxy S22 Ultra'],['s22','Galaxy S22 · S22+'],
+['s21u','Galaxy S21 Ultra'],['s21','Galaxy S21 · S21+ · S21 FE'],['s20','Galaxy S20 · S20+ · S20 Ultra · S20 FE'],['note20','Galaxy Note 20 · Note 20 Ultra'],['note10','Galaxy Note 10 · Note 10+'],['s10','Galaxy S10 · S10+ · Note 9']]],
+['سامسونج Galaxy A / M', [
+['a56','Galaxy A56 · A55'],['a54','Galaxy A54 · A53 · A52'],['a36','Galaxy A36 · A35'],['a34','Galaxy A34 · A33 · A32'],
+['a26','Galaxy A26 · A25 · A24'],['a16','Galaxy A16 · A15 · A14'],['a06','Galaxy A06 · A05 · A05s · A04'],['a73','Galaxy A73 · A72 · A71'],
+['a51','Galaxy A51 · A50 · A31 · A30'],['m','Galaxy M55 · M54 · M35 · M34 · M15'],['f','Galaxy F55 · F54 · F34 · F15']]],
+['سامسونج قابل للطي وتابلت', [
+['zfold','Galaxy Z Fold 6 · 5 · 4'],['zflip','Galaxy Z Flip 6 · 5 · 4'],['tabs10','Galaxy Tab S10 · S10 Ultra'],['tabs','Galaxy Tab S9 · S9+ · S9 Ultra · S9 FE'],
+['tabs8','Galaxy Tab S8 · S7 · S6 Lite'],['taba','Galaxy Tab A9 · A9+ · A8 · A7']]],
+['شاومي Xiaomi', [
+['x15','Xiaomi 15 · 15 Pro · 15 Ultra'],['x14','Xiaomi 14 · 14 Pro · 14 Ultra'],['x14t','Xiaomi 14T · 14T Pro'],['x13','Xiaomi 13 · 13 Pro · 13 Ultra'],
+['x13t','Xiaomi 13T · 13T Pro'],['x12','Xiaomi 12 · 12 Pro · 12T · 12T Pro'],['x11','Xiaomi 11T · 11T Pro · Mi 11 · 11 Ultra'],['x11lite','Xiaomi 11 Lite · 12 Lite · 13 Lite'],
+['mix','Xiaomi Mix Fold · Mix Flip'],['xpad7','Xiaomi Pad 7 · 7 Pro'],['xpad','Xiaomi Pad 6 · 6 Pro · Pad 5'],['rpad','Redmi Pad Pro · Redmi Pad SE · Redmi Pad']]],
+['ريدمي Redmi', [
+['rn14','Redmi Note 14 · 14 Pro · 14 Pro+'],['rn13','Redmi Note 13 · 13 Pro · 13 Pro+'],['rn12','Redmi Note 12 · 12 Pro · 12 Pro+'],
+['rn11','Redmi Note 11 · 11 Pro · 11S'],['rn10','Redmi Note 10 · 10 Pro · 10S'],['rn9','Redmi Note 9 · 9 Pro · 9S'],['rn8','Redmi Note 8 · 8 Pro'],
+['redmi14','Redmi 14C · 13 · 13C'],['redmi12','Redmi 12 · 12C · 10 · 10C'],['redmi9','Redmi 9 · 9A · 9C · 9T'],['rk','Redmi K70 · K60 · Turbo']]],
+['بوكو POCO', [
+['pocof7','POCO F7 · F7 Pro · F7 Ultra'],['pocof6','POCO F6 · F6 Pro'],['pocof5','POCO F5 · F5 Pro'],['pocof4','POCO F4 · F4 GT · F3'],
+['pocox7','POCO X7 · X7 Pro'],['pocox6','POCO X6 · X6 Pro'],['pocox5','POCO X5 · X5 Pro'],['pocox3','POCO X4 Pro · X3 Pro · X3 NFC'],
+['pocom','POCO M6 · M6 Pro · M5 · M4 Pro'],['pococ','POCO C65 · C61 · C55'],['pocopad','POCO Pad']]],
+['هواتف ألعاب', [
+['rog9','ASUS ROG Phone 9 · 9 Pro'],['rog','ASUS ROG Phone 8 · 8 Pro'],['rog7','ASUS ROG Phone 7 · 6 · 5'],
+['redmagic10','RedMagic 10 Pro · 10S Pro'],['redmagic','RedMagic 9 Pro · 9S Pro'],['redmagic8','RedMagic 8 Pro · 7 · 7S'],
+['blackshark','Black Shark 5 · 5 Pro · 4 · 4 Pro'],['legion','Lenovo Legion Phone Duel · Legion Tab'],['iqoo','iQOO 13 · 12 · Neo 9 · Neo 10']]],
+['هواوي · هونر', [
+['mate60','Huawei Mate 60 · Mate 70'],['mate50','Huawei Mate 50 · Mate 40'],['p60','Huawei Pura 70 · P60 · P50'],['p40','Huawei P40 · P30'],
+['nova','Huawei Nova 12 · 11 · 10 · 9'],['matepad','Huawei MatePad Pro · MatePad 11'],
+['honormagic','Honor Magic 7 · 6 · 5 Pro'],['honor200','Honor 200 · 90 · 70'],['honorx','Honor X9c · X9b · X8b · X7b'],['honorpad','Honor Pad 9 · Pad 8']]],
+['أوبو · ون بلس · ريلمي', [
+['oppofind','Oppo Find X8 · X7 · X6'],['opporeno','Oppo Reno 13 · 12 · 11 · 10'],['opporeno8','Oppo Reno 8 · 7 · 6'],['oppoa','Oppo A80 · A79 · A78 · A60 · A58 · A38'],['oppopad','Oppo Pad 3 · Pad 2 · Pad Air'],
+['oneplus13','OnePlus 13 · 13R'],['oneplus','OnePlus 12 · 12R · 11'],['oneplus10','OnePlus 10 Pro · 10T · 9 · 9 Pro'],['nord','OnePlus Nord 4 · Nord 3 · Nord CE 4'],['onepluspad','OnePlus Pad 2 · Pad'],
+['realmegt','Realme GT 7 · GT 6 · GT 5'],['realme','Realme 14 · 13 · 12 Pro'],['realmec','Realme C75 · C67 · C65 · C55'],['narzo','Realme Narzo 70 · 60']]],
+['فيفو Vivo', [
+['vivox','Vivo X200 · X100 · X90'],['vivov','Vivo V40 · V30 · V29'],['vivoy','Vivo Y38 · Y36 · Y28 · Y27 · Y17'],['vivot','Vivo T3 · T2']]],
+['تكنو · إنفينكس · آيتل', [
+['tecnocamon','Tecno Camon 30 · Camon 20'],['tecnopova','Tecno Pova 6 · Pova 5 · Pova 4'],['tecnospark','Tecno Spark 30 · 20 · 10'],['tecnophantom','Tecno Phantom V Fold · X2'],
+['infinixgt','Infinix GT 20 Pro · GT 10 Pro'],['infinixnote','Infinix Note 40 · Note 30'],['infinixhot','Infinix Hot 50 · Hot 40 · Hot 30'],['infinixzero','Infinix Zero 40 · Zero 30'],
+['itel','itel S24 · P55 · A70']]],
+['شركات أخرى', [
+['pixel9','Google Pixel 9 · 9 Pro · 9 Pro XL'],['pixel','Google Pixel 8 · 8 Pro · 8a'],['pixel7','Google Pixel 7 · 7a · 6 · 6a'],
+['nothing','Nothing Phone 3a · 2a · 2 · 1'],['moto','Motorola Edge 50 · Edge 40 · Razr'],['motog','Motorola Moto G85 · G84 · G54 · G34'],
+['sony','Sony Xperia 1 VI · 5 V · 10 VI'],['nubia','ZTE Nubia · Nubia Neo 2'],['nokia','Nokia G · X series'],['lenovotab','Lenovo Tab P12 · M10'],
+['android-phone','هاتف أندرويد آخر'],['android-tab','تابلت أندرويد آخر']]]
+];
+// older saved ids from earlier versions map to the new ones
+const DEVICE_ALIAS = {s23:'s23', a55:'a56', a35:'a36', a15:'a16', rn13:'rn13', redmi:'redmi14', pocof:'pocof6', pocox:'pocox6',
+  rog:'rog', redmagic:'redmagic', huawei:'nova', oppo:'opporeno', realme:'realme', tecno:'tecnocamon', infinix:'infinixgt',
+  x13:'x13', 'ipad-air':'ipad-air'};
+function renderDevices(filter){
+  const q=(filter||'').trim().toLowerCase(), sel=$('#inDevice'), keep=S.device||sel.value;
+  let html='', n=0;
+  for(const [brand, list] of DEVICES){
+    const hits = q ? list.filter(([id,label])=>(label+' '+brand).toLowerCase().includes(q)) : list;
+    if(!hits.length) continue; n+=hits.length;
+    html += `<optgroup label="${brand}">` + hits.map(([id,label])=>`<option value="${id}">${label}</option>`).join('') + '</optgroup>';
+  }
+  if(!n) html = '<option value="" disabled>لا يوجد جهاز بهذا الاسم، اختر «هاتف أندرويد آخر»</option>' +
+    '<option value="android-phone">هاتف أندرويد آخر</option><option value="android-tab">تابلت أندرويد آخر</option>';
+  sel.innerHTML = html;
+  if([...sel.options].some(o=>o.value===keep)) sel.value=keep;
+  else if(q && n){ const first=[...sel.options].find(o=>o.value); if(first){ sel.value=first.value; S.device=first.value; } }
+  $('#devCount').textContent = q ? `${n} نتيجة` : `${DEVICES.reduce((a,[,l])=>a+l.length,0)} جهاز`;
+}
+
 function detectDevice(){
 // iPhone / iPad: exact CSS screen sizes (orientation-free)
 const a=Math.min(screen.width,screen.height), b=Math.max(screen.width,screen.height);
 if(isIPhone){
 if(b>=956) return 'iphone-16pm'; if(b>=932) return 'iphone-67'; if(b>=926) return 'iphone-pm12';
-if(b>=896) return 'iphone-11'; if(b>=874) return 'iphone-16p'; if(b>=852) return 'iphone-61';
-if(b>=844) return 'iphone-61b'; if(b>=812) return 'iphone-mini'; return 'iphone-se'; }
-if(isIPad){ if(b>=1366) return 'ipad-13'; if(b>=1194) return 'ipad-11'; if(b>=1180) return 'ipad-air'; if(a<=744) return 'ipad-mini'; return 'ipad-9'; }
+if(b>=896) return a>=414 ? 'iphone-11' : 'iphone-11'; if(b>=874) return 'iphone-16p'; if(b>=852) return 'iphone-61';
+if(b>=844) return 'iphone-61b'; if(b>=812) return 'iphone-mini'; if(b>=736) return 'iphone-8p'; return 'iphone-se'; }
+if(isIPad){ if(b>=1366) return 'ipad-13'; if(b>=1194) return 'ipad-11'; if(b>=1180) return 'ipad-air'; if(b>=1133 && a<=744) return 'ipad-mini'; if(b>=1080) return 'ipad-9'; return 'ipad-mini5'; }
 if(/Android/.test(UA)) return a>=600 ? 'android-tab' : 'android-phone';
 return null;
 }
 // Android: the phone's model code (e.g. SM-S928B = Galaxy S24 Ultra) from Chrome, or from the user agent
 const MODEL_MAP = [
-[/^SM-S938/,'s25u'],[/^SM-S93[0-7]/,'s25'],[/^SM-S928/,'s24u'],[/^SM-S92[0-7]|^SM-S721/,'s24'],
-[/^SM-S918|^SM-S908/,'s23u'],[/^SM-S91[0-7]|^SM-S711|^SM-S90[0-7]/,'s23'],
-[/^SM-A5[456]/,'a55'],[/^SM-A3[456]/,'a35'],[/^SM-A(1[56]|2[56]|05)/,'a15'],[/^SM-F[79]/,'zfold'],
-[/^SM-X(7|8|9)/,'tabs'],[/^SM-(X1|X2|T2)/,'taba'],
-[/Pixel/i,'pixel'],[/^ASUS_AI|ROG/i,'rog'],[/^NX7/i,'redmagic'],[/SHARK/i,'blackshark'],
-[/^(CPH25|PJ|OnePlus)/i,'oneplus'],[/^(TECNO|Tecno)/,'tecno'],[/^Infinix/i,'infinix'],[/^RMX/i,'realme'],
-[/POCO/i,'pocox'],[/Redmi Note 13/i,'rn13'],[/Redmi Note 12/i,'rn12'],[/Redmi/i,'redmi']
+[/^SM-S938/,'s25u'],[/^SM-S93[0-7]/,'s25'],[/^SM-S928/,'s24u'],[/^SM-S92[0-7]/,'s24'],[/^SM-S721/,'s24fe'],
+[/^SM-S918/,'s23u'],[/^SM-S91[0-7]/,'s23'],[/^SM-S711/,'s23fe'],[/^SM-S908/,'s22u'],[/^SM-S90[0-7]/,'s22'],
+[/^SM-G998/,'s21u'],[/^SM-G99[0-7]/,'s21'],[/^SM-G98|^SM-G78/,'s20'],[/^SM-N98/,'note20'],[/^SM-N97/,'note10'],[/^SM-G97|^SM-N96/,'s10'],
+[/^SM-A5[56]/,'a56'],[/^SM-A5[234]/,'a54'],[/^SM-A3[56]/,'a36'],[/^SM-A3[234]/,'a34'],[/^SM-A2[456]/,'a26'],[/^SM-A1[456]/,'a16'],
+[/^SM-A0[456]/,'a06'],[/^SM-A7[123]/,'a73'],[/^SM-A(5[01]|3[01])/,'a51'],[/^SM-M/,'m'],[/^SM-E/,'f'],
+[/^SM-F9/,'zfold'],[/^SM-F7/,'zflip'],[/^SM-X(82|92|62)/,'tabs10'],[/^SM-X(71|81|91|51|61)/,'tabs'],[/^SM-(X70|X80|X90|T97|T87|P6)/,'tabs8'],[/^SM-(X1|X2|T2|T5)/,'taba'],
+[/Pixel 9/i,'pixel9'],[/Pixel 8/i,'pixel'],[/Pixel [67]/i,'pixel7'],
+[/^ASUS_AI25/i,'rog9'],[/^ASUS_AI24/i,'rog'],[/^ASUS_AI2|ROG/i,'rog7'],
+[/^NX7(9|89)/i,'redmagic10'],[/^NX769/i,'redmagic'],[/^NX7/i,'redmagic8'],[/SHARK/i,'blackshark'],[/Legion|L7\d{4}/i,'legion'],
+[/^(A06[0-9]|A142|AIN)/,'nothing'],[/moto g/i,'motog'],[/moto|motorola|razr/i,'moto'],[/^XQ-/,'sony'],
+[/^RMX/i,'realme'],[/^PJ[A-Z]/,'oneplus'],[/^TECNO C/i,'tecnocamon'],[/^TECNO L/i,'tecnopova'],[/^TECNO K/i,'tecnospark'],[/^TECNO/i,'tecnocamon'],
+[/^itel/i,'itel'],[/POCO F/i,'pocof5'],[/POCO X/i,'pocox5'],[/POCO M/i,'pocom'],[/Redmi Note 13/i,'rn13'],[/Redmi Note 12/i,'rn12'],
+[/Redmi Note 11/i,'rn11'],[/Redmi Note 10/i,'rn10'],[/Redmi Note 9/i,'rn9'],[/Redmi/i,'redmi12']
 ];
 let detectedModel='';
 function mapModel(m){ for(const [re,id] of MODEL_MAP) if(re.test(m)) return id; return null; }
 function applyModel(m){
 if(!m) return; detectedModel=m; const id=mapModel(m);
-if(id && !store.get('device', null)){ $('#inDevice').value=id; }
+if(id && !store.get('device', null)){ $('#devSearch').value=''; renderDevices(''); $('#inDevice').value=id; }
 $('#devHint').textContent = id ? `اكتشفنا جهازك (${m})، غيّره إن كان خطأ.` : `رمز جهازك: ${m}. اختر جهازك من القائمة.`;
 }
 if(/Android/.test(UA)){
@@ -386,8 +412,11 @@ navigator.userAgentData.getHighEntropyValues(['model']).then(v=>applyModel(v.mod
 } else { const mm=UA.match(/Android [\d.]+; ([^;)]+?)(?: Build|\))/); if(mm && mm[1]!=='K') applyModel(mm[1].trim()); }
 }
 const detected = detectDevice();
-S.device = store.get('device', null) || detected || 'iphone-67';
+renderDevices('');
+{ const saved=store.get('device', null); S.device = (saved && (DEVICE_ALIAS[saved]||saved)) || detected || 'iphone-67'; }
 $('#inDevice').value = S.device;
+$('#devSearch').addEventListener('input', e=>renderDevices(e.target.value));
+$('#inDevice').addEventListener('change', e=>{ S.device=e.target.value; });
 if(!$('#inDevice').value) $('#inDevice').value = detected || 'iphone-67';   // an older saved device id
 $('#devHint').textContent = detected ? 'اكتشفنا جهازك من مقاس الشاشة، غيّره إن كان خطأ.' : 'اختر جهازك الذي تلعب عليه.';
 $('#iosNote').hidden = !((isIPhone) && !standalone);
@@ -1401,7 +1430,7 @@ renderer.compile(scene, camera);
 row.visible=false; tRing.visible=false; burstGroup.visible=false; balls.forEach(b=>b.mesh.material=tMatIdle);
 refreshShadows();
 requestAnimationFrame(t=>{ lastT=t; frame(t); $('#loading').hidden=true; show(isTouch ? '#sHome' : '#sDesk'); });
-window.__miyar = { analyseSweep, startSweep, get sweep(){ return sweep; }, sweepHTML, recordRound, newConv, convergeHTML, onMotion, analyseTrack, combineTracking, startTracking, get track(){ return track; }, get trackRes(){ return trackRes; }, get cal(){ return cal; }, get trials(){ return trials; }, get target(){ return target; }, view, S, analyse, endPhase, startPhase, renderer };
+window.__miyar = { renderDevices, DEVICES, mapModel, analyseSweep, startSweep, get sweep(){ return sweep; }, sweepHTML, recordRound, newConv, convergeHTML, onMotion, analyseTrack, combineTracking, startTracking, get track(){ return track; }, get trackRes(){ return trackRes; }, get cal(){ return cal; }, get trials(){ return trials; }, get target(){ return target; }, view, S, analyse, endPhase, startPhase, renderer };
 })();
 </script>
 </body>
