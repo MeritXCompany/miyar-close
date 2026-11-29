@@ -216,7 +216,7 @@ svg.chart{width:100%;height:auto;display:block;min-width:320px}
 <div class="actions">
 <button class="btn primary" id="goCam">ابدأ المرحلة 1</button>
 <button class="btn ghost" id="goGyroOnly">الجايرو فقط</button>
-<button class="btn ghost" id="goFight">اختبار الدودج والضرب (FPP)</button>
+<button class="btn ghost" id="goFight">اختبار الدودج والضرب</button>
 </div>
 </div>
 </section>
@@ -230,16 +230,16 @@ svg.chart{width:100%;height:auto;display:block;min-width:320px}
 </section>
 <section class="screen" id="sFight" hidden>
 <div class="card">
-<div class="eyebrow">اختبار منفصل · منظور أول FPP</div>
+<div class="eyebrow">اختبار منفصل · النتيجة لـ TPP</div>
 <h2>الدودج والضرب</h2>
 <p>خصم <strong>ثابت</strong> أمامك على 8 أمتار. تعمل <strong>دودج</strong> بالجويستك و<strong>كراوتش</strong> بالزر، وتضغط <strong>زر الإطلاق</strong> وتضرب على رأسه. السلاح يرتد مع كل طلقة مثل الرشّة. 11 جولة × 10 ثوانٍ، والحساسية تتغيّر بين الجولات دون أن نخبرك، والفائزة هي التي تجيب فيها <strong>أكثر هدات</strong>.</p>
-<div class="note">لأنك تضرب، فهذا الاختبار يقيس <strong>حساسية ADS (وأنت ترمي) · بدون سكوب · FPP</strong>، لا حساسية الكاميرا.</div>
+<div class="note">لأنك تضرب، فهذا الاختبار يقيس <strong>حساسية ADS (وأنت ترمي) · بدون سكوب · TPP</strong>، لا حساسية الكاميرا. الاختبار يعرض المشهد من عينيك ليكون التصويب أوضح، والالتفاف نفسه مثل TPP.</div>
 <div class="fields">
 <div class="field"><label for="inJsPct">حجم الجويستك في ببجي (إعدادات التخطيط)</label>
 <div class="inp"><input id="inJsPct" type="number" inputmode="numeric" min="30" max="200" value="100"><span class="unit">%</span></div></div>
-<div class="field"><label for="inAdsCam">حساسية ADS بدون سكوب FPP · بالإصبع</label>
+<div class="field"><label for="inAdsCam">حساسية ADS بدون سكوب TPP · بالإصبع</label>
 <div class="inp"><input id="inAdsCam" type="number" inputmode="numeric" min="1" max="300" value="100"><span class="unit">%</span></div></div>
-<div class="field"><label for="inAdsGyro">حساسية ADS بدون سكوب FPP · بالجايرو</label>
+<div class="field"><label for="inAdsGyro">حساسية جايرو ADS بدون سكوب TPP</label>
 <div class="inp"><input id="inAdsGyro" type="number" inputmode="numeric" min="1" max="400" value="300"><span class="unit">%</span></div></div>
 </div>
 <div class="actions">
@@ -971,10 +971,10 @@ const r=S.fightBest[kind], name = kind==='cam'?'ADS بالإصبع':'ADS بال�
 const best=Math.max(...r.table.map(q=>q.score));
 const rows=r.table.map(t=>`<tr><td class="num">${t.sens}%${t.sens===r.anchor?' <span style="color:var(--muted)">(الحالية)</span>':''}</td><td class="num">${(t.fh??0).toFixed(1)}</td><td class="num">${(t.fb??0).toFixed(1)}</td><td class="num">${t.fs?Math.round(t.fh/t.fs*100)+'%':'—'}</td><td class="num" style="color:${t.score>=best-1e-9?C.accent:C.fg}">${Math.round(t.score*100)}</td></tr>`).join('');
 const same = Math.abs(r.rec-r.anchor) <= Math.max(2, r.anchor*.02);
-return `<div class="eyebrow">اختبار الدودج · FPP · ${name} · ${r.rounds} جولة عمياء</div>
+return `<div class="eyebrow">اختبار الدودج · ${name} · ${r.rounds} جولة عمياء</div>
 <div class="grid2">
 <div class="res">
-<div class="label">أفضل حساسية ${name} · بدون سكوب · FPP</div>
+<div class="label">أفضل حساسية ${name} · بدون سكوب · TPP</div>
 <div class="big"><span class="new">${r.rec}<span class="pct">%</span></span></div>
 <div class="range" style="direction:rtl;text-align:right;font-family:var(--f-body)">الدقة: بين <b dir="ltr" style="font-family:var(--f-num)">${r.lo}%</b> و <b dir="ltr" style="font-family:var(--f-num)">${r.hi}%</b></div>
 <div class="diag ${same?'good':'under'}" style="font-size:16px">${same?`حساسيتك الحالية ${r.anchor}% هي الأفضل لك في الدودج`:`تجيب هدات أكثر بـ ${r.rec}% من حساسيتك الحالية ${r.anchor}%`}</div>
@@ -1491,8 +1491,8 @@ return `<div class="eyebrow">النتيجة النهائية</div>
 <tr><td>الكاميرا ← بدون سكوب (FPP)</td><td class="n">${camV}</td></tr>
 <tr><td>الجايرو ← بدون سكوب (TPP)</td><td class="n">${gyV}</td></tr>
 <tr><td>الجايرو ← بدون سكوب (FPP)</td><td class="n">${gyV}</td></tr>
-${S.fightBest.cam?`<tr><td>ADS ← بدون سكوب (FPP) · إصبع · من اختبار الدودج</td><td class="n">${S.fightBest.cam.rec}%</td></tr>`:''}
-${S.fightBest.gyro?`<tr><td>الجايرو ADS ← بدون سكوب (FPP) · من اختبار الدودج</td><td class="n">${S.fightBest.gyro.rec}%</td></tr>`:''}
+${S.fightBest.cam?`<tr><td>ADS ← بدون سكوب (TPP) · إصبع · من اختبار الدودج</td><td class="n">${S.fightBest.cam.rec}%</td></tr>`:''}
+${S.fightBest.gyro?`<tr><td>الجايرو ADS ← بدون سكوب (TPP) · من اختبار الدودج</td><td class="n">${S.fightBest.gyro.rec}%</td></tr>`:''}
 </tbody></table></div>
 <div class="note">ضع الأرقام في اللعبة والعب جولة في ساحة التدريب، ثم أعد الاختبار بالأرقام الجديدة. عندما تقول النتيجة «حركتك الأولى تقف على الكرة» في المرحلتين، فهذه حساسيتك.</div>
 <textarea id="copySrc" readonly style="position:absolute;opacity:0;pointer-events:none;width:1px;height:1px">${esc(text)}</textarea>
