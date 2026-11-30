@@ -1,0 +1,1597 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#0e141b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="معيار الكلوز">
+<meta name="format-detection" content="telephone=no">
+<title>معيار الكلوز</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Changa:wght@500;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+:root{
+--bg:#0e141b; --panel:#141d27; --panel-2:#1a2632; --line:#283746;
+--fg:#e8eef4; --muted:#8ea2b5;
+--accent:#f2a03d; --accent-ink:#1d1305;
+--steel:#7eb0d8; --good:#5cc98e; --bad:#ec6559;
+--f-display:"Changa","IBM Plex Sans Arabic",system-ui,sans-serif;
+--f-body:"IBM Plex Sans Arabic",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;
+--f-num:"JetBrains Mono",ui-monospace,Consolas,monospace;
+color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{direction:rtl}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15px;overflow:hidden;
+-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
+[hidden]{display:none!important}
+#gl,#hud2d{position:fixed;inset:0;width:100%;height:100%;display:block}
+#hud2d{touch-action:none;z-index:1}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.screen{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:5;overflow:auto;
+padding:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));
+background:linear-gradient(180deg,rgba(9,13,18,.55),rgba(9,13,18,.86))}
+.card{background:rgba(20,29,39,.94);border:1px solid var(--line);border-radius:16px;width:min(900px,100%);max-height:100%;overflow:auto;
+padding:24px 26px;display:flex;flex-direction:column;gap:16px;box-shadow:0 24px 70px rgba(0,0,0,.5)}
+.card>*{flex-shrink:0}  /* short landscape phones: let the card scroll instead of squashing tables/charts to 0 */
+.eyebrow{font-family:var(--f-display);font-weight:500;font-size:13px;letter-spacing:.04em;color:var(--accent)}
+h1,h2,h3{font-family:var(--f-display);margin:0;text-wrap:balance;line-height:1.25}
+h1{font-size:clamp(28px,4.6vw,42px);font-weight:800}
+h2{font-size:clamp(20px,3vw,27px);font-weight:700}
+h3{font-size:15px;font-weight:700}
+p{margin:0;line-height:1.75;color:var(--muted);max-width:64ch}
+p strong{color:var(--fg);font-weight:600}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+.step{background:var(--panel-2);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:6px}
+.step .tag{font-family:var(--f-num);font-size:12px;color:var(--steel)}
+.step p{font-size:13.5px;line-height:1.65}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{font-size:13px;color:var(--muted)}
+.inp{display:flex;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.inp:focus-within{border-color:var(--accent)}
+.inp input{flex:1;min-width:0;background:transparent;border:0;color:var(--fg);font-family:var(--f-num);font-size:22px;padding:10px 12px;direction:ltr;text-align:left;-webkit-user-select:text;user-select:text}
+.inp input:focus,.inp select:focus{outline:none}
+.inp select{flex:1;min-width:0;background:transparent;border:0;color:var(--fg);font-family:var(--f-body);font-size:15px;padding:11px 12px;-webkit-appearance:none;appearance:none}
+.inp select option,.inp select optgroup{background:var(--panel);color:var(--fg)}
+.inp .unit{font-family:var(--f-num);color:var(--muted);padding:0 12px}
+.field small{color:var(--muted);font-size:12px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{border:0;border-radius:10px;padding:12px 24px;font-family:var(--f-display);font-weight:700;font-size:17px}
+.btn.primary{background:var(--accent);color:var(--accent-ink)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.ghost{background:transparent;color:var(--fg);border:1px solid var(--line)}
+.btn.ghost:hover{border-color:var(--steel)}
+.btn.small{padding:8px 14px;font-size:14px}
+details.adv{border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+details.adv summary{cursor:pointer;color:var(--muted);font-size:13.5px}
+details.adv[open]{display:flex;flex-direction:column;gap:10px}
+.note{font-size:13px;color:var(--muted);border-inline-start:3px solid var(--line);padding-inline-start:10px;line-height:1.75}
+.note.warn{border-color:var(--accent);color:var(--fg)}
+.note.bad{border-color:var(--bad);color:var(--fg)}
+.gyrocheck{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+.pad{width:150px;height:96px;border-radius:10px;background:var(--bg);border:1px solid var(--line);position:relative;overflow:hidden;flex:none}
+.pad::before,.pad::after{content:"";position:absolute;background:var(--line)}
+.pad::before{left:50%;top:0;bottom:0;width:1px}.pad::after{top:50%;left:0;right:0;height:1px}
+.pad i{position:absolute;width:12px;height:12px;border-radius:50%;background:var(--accent);left:50%;top:50%;transform:translate(-50%,-50%)}
+.toggles{display:flex;gap:8px;flex-wrap:wrap}
+.calstep{background:var(--panel-2);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.calstep .tag{font-family:var(--f-num);font-size:12px;color:var(--steel)}
+.calbar{height:8px;border-radius:99px;background:var(--bg);overflow:hidden}
+.calbar i{display:block;height:100%;width:0;background:var(--accent);border-radius:99px;transition:width .08s linear}
+.chip{border:1px solid var(--line);background:var(--panel-2);color:var(--fg);border-radius:999px;padding:7px 14px;font-size:14px}
+.chip[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
+#hud{position:fixed;top:0;left:0;right:0;z-index:3;pointer-events:none;display:flex;justify-content:space-between;align-items:flex-start;
+padding:max(10px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left))}
+.hudbox{background:rgba(14,20,27,.72);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:8px 14px;display:flex;gap:16px;align-items:center;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+.hudbox .k{font-size:12px;color:var(--muted)}
+.hudbox .v{font-family:var(--f-num);font-weight:700;font-size:19px;direction:ltr;text-align:right}
+#hudVerdict{font-family:var(--f-display);font-weight:700;font-size:15px;min-width:10ch}
+#quit{pointer-events:auto}
+#banner{position:fixed;left:50%;bottom:calc(10% + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:4;pointer-events:none;max-width:min(520px,calc(100% - 32px));
+background:rgba(14,20,27,.82);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:8px 16px;
+font-family:var(--f-display);font-weight:700;font-size:16px;text-align:center;text-wrap:balance}
+.trk{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.mix{font-family:var(--f-num);font-size:13px;color:var(--muted);direction:ltr;text-align:right;line-height:1.9}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.res{background:var(--panel-2);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.res .label{font-size:13px;color:var(--muted)}
+.big{display:flex;align-items:baseline;gap:10px;direction:ltr;justify-content:flex-end;font-family:var(--f-num);flex-wrap:wrap}
+.big .old{font-size:20px;color:var(--muted);text-decoration:line-through}
+.big .arrow{color:var(--muted)}
+.big .new{font-size:48px;font-weight:700;color:var(--accent);line-height:1}
+.big .pct{font-size:18px}
+.range{font-family:var(--f-num);font-size:13px;color:var(--muted);direction:ltr;text-align:right}
+.conf{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;border-radius:999px;padding:3px 10px;border:1px solid currentColor;width:fit-content}
+.conf.high{color:var(--good)} .conf.mid{color:var(--accent)} .conf.low{color:var(--bad)}
+.diag{font-family:var(--f-display);font-weight:700;font-size:19px}
+.diag.over{color:var(--bad)} .diag.under{color:var(--steel)} .diag.good{color:var(--good)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat{background:var(--bg);border-radius:8px;padding:8px 10px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.stat b{font-family:var(--f-num);font-size:17px;font-variant-numeric:tabular-nums;direction:ltr;text-align:right}
+.stat span{font-size:11.5px;color:var(--muted)}
+.chartwrap{overflow-x:auto}
+svg.chart{width:100%;height:auto;display:block;min-width:320px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.legend span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;margin-inline-end:6px;vertical-align:middle;background:var(--c)}
+.final-table{width:100%;border-collapse:collapse;font-size:15px}
+.final-table th,.final-table td{padding:11px 12px;border-bottom:1px solid var(--line);text-align:right}
+.final-table th{color:var(--muted);font-weight:500;font-size:13px}
+.final-table.conv td{font-size:14px}
+.final-table.conv td.num{font-family:var(--f-num);direction:ltr;text-align:right;font-variant-numeric:tabular-nums}
+.final-table td.n{font-family:var(--f-num);font-size:24px;font-weight:700;color:var(--accent);direction:ltr;text-align:left}
+.cmp{display:flex;gap:10px;align-items:stretch;flex-wrap:wrap}
+.cmp .res{flex:1}
+#loading{position:fixed;inset:0;z-index:30;background:var(--bg);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;color:var(--muted)}
+#loading b{font-family:var(--f-display);color:var(--fg);font-size:22px}
+#rotate{position:fixed;inset:0;z-index:20;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px}
+#rotate .phone{width:46px;height:80px;border:3px solid var(--accent);border-radius:9px;animation:rot 2.2s ease-in-out infinite}
+@keyframes rot{0%,25%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
+@media (prefers-reduced-motion:reduce){#rotate .phone{animation:none;transform:rotate(-90deg)}}
+@media (max-height:460px){.card{padding:16px 18px;gap:12px} h1{font-size:26px} .btn{padding:10px 18px;font-size:16px} .big .new{font-size:38px}}
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<canvas id="hud2d" aria-label="ساحة التدريب"></canvas>
+<div id="banner" hidden></div>
+<div id="hud" hidden>
+<div class="hudbox">
+<div><div class="k" id="hudPhase">الكاميرا</div><div class="v"><span id="hudCount">0</span>/<span id="hudTotal">20</span></div></div>
+<div id="hudVerdict"></div>
+</div>
+<button class="btn ghost small" id="quit">إيقاف</button>
+</div>
+<section class="screen" id="sHome" hidden>
+<div class="card">
+<div class="eyebrow">ضبط حساسية الكلوز · ببجي موبايل</div>
+<h1>معيار الكلوز</h1>
+<p>لا نخمّن حساسيتك من نظرية. نجرّبك <strong>بعدة حساسيات حول حساسيتك الحالية</strong> وأنت لا تعرف أيها، ونقيس أين <strong>تصيب أسرع وأدق وتتبع أفضل</strong>، ثم نأخذ <strong>قمة منحنى أدائك</strong>. الاختبار بدون رمي.</p>
+<div class="steps">
+<div class="step"><span class="tag">المرحلة 1</span><h3>الكاميرا بالإصبع</h3><p>11 جولة قصيرة (حوالي 7 دقائق): 8 كرات ثابتة، ثم كرة متحركة، ثم <strong>خصوم قريبون حولك</strong> تلتف إليهم وتقتلهم.</p></div>
+<div class="step"><span class="tag">المرحلة 2</span><h3>الجايرو بالجهاز</h3><p>نفس الجولات، بتحريك الهاتف نفسه والسحب معطّل.</p></div>
+<div class="step"><span class="tag">التدقيق</span><h3>بالملّي</h3><p>10 جولات بحساسيات قريبة جداً حول أفضل رقم، لتضييق النطاق.</p></div>
+<div class="step"><span class="tag">بعد الضبط</span><h3>تمرين الكلوز اليومي</h3><p>3 دقائق يومياً بحساسيتك الجديدة، ونتابع تطور زمن القتل عندك من يوم لآخر.</p></div>
+</div>
+<div class="fields">
+<div class="field" style="grid-column:1/-1">
+<label for="inDevice">جهازك</label>
+<div class="inp"><input id="devSearch" type="search" placeholder="ابحث: S24، Redmi Note 13، iPhone 15، ROG…" style="font-family:var(--f-body);font-size:15px;direction:rtl;text-align:right" autocomplete="off"></div>
+<div class="inp"><select id="inDevice"></select><span class="unit" id="devCount" style="font-size:12px;white-space:nowrap"></span></div>
+<small id="devHint">اكتشفنا جهازك من مقاس الشاشة، غيّره إن كان خطأ.</small>
+</div>
+<div class="field">
+<label for="inCam">حساسية الكاميرا التي تلعب بها الآن · بدون سكوب</label>
+<div class="inp"><input id="inCam" type="number" inputmode="numeric" min="1" max="300" value="100"><span class="unit">%</span></div>
+<small>الإعدادات ← الحساسية ← الكاميرا</small>
+</div>
+<div class="field">
+<label for="inGyro">حساسية الجايرو التي تلعب بها الآن · بدون سكوب</label>
+<div class="inp"><input id="inGyro" type="number" inputmode="numeric" min="1" max="400" value="300"><span class="unit">%</span></div>
+<small>الإعدادات ← الحساسية ← الجايرو</small>
+</div>
+</div>
+<details class="adv" open><summary>قياس البوصلة من لعبتك (موصى به بقوة · دقيقة واحدة)</summary>
+<p style="font-size:13.5px">بدون هذا القياس نستخدم سرعة التفاف <strong>تقديرية</strong>، وقد لا تطابق جهازك، فينحرف الرقم الناتج بنفس النسبة. مع القياس يلتف الاختبار <strong>بنفس سرعة لعبتك تماماً</strong>. للقياس: ادخل ساحة التدريب بحساسيتك الحالية وانظر إلى <strong>البوصلة أعلى الشاشة</strong>:</p>
+<div class="fields">
+<div class="field">
+<label for="inSwipe">كم درجة تلتف بسحبة من طرف الشاشة إلى الطرف الآخر؟</label>
+<div class="inp"><input id="inSwipe" type="number" inputmode="numeric" min="10" max="2000" placeholder="مثلاً 165"><span class="unit">°</span></div>
+<small>اقرأ رقم البوصلة، اسحب بإصبعك مرة واحدة من حافة الشاشة لحافتها الأخرى، ثم اقرأ الرقم الجديد. الفرق هو الجواب.</small>
+</div>
+<div class="field">
+<label for="inGyro90">كم درجة تلتف عندما تدير الهاتف ربع دورة (90°)؟</label>
+<div class="inp"><input id="inGyro90" type="number" inputmode="numeric" min="10" max="2000" placeholder="مثلاً 270"><span class="unit">°</span></div>
+<small>والجايرو مفعّل: وجّه الهاتف أمامك، ثم أدر جسمك والهاتف حتى تواجه الجدار الجانبي، واقرأ فرق البوصلة.</small>
+</div>
+</div>
+<div class="note warn">قبل القياس: إن كان في إعدادات لعبتك أي خيار لتسارع التصويب أو تسارع السحب، أطفئه.</div>
+</details>
+<div class="note warn" id="iosNote" hidden>على الآيفون، Safari لا يفتح الصفحة بملء الشاشة. اضغط زر المشاركة ثم «إضافة إلى الشاشة الرئيسية»، وافتح الأداة من أيقونتها لتعمل كتطبيق بملء الشاشة بدون أشرطة.</div>
+<div class="note" id="calNote">أمسك الهاتف بالعرض كما تمسكه في المباراة، وبنفس عدد الأصابع.</div>
+<div class="actions">
+<button class="btn primary" id="goCam">ابدأ المرحلة 1</button>
+<button class="btn ghost" id="goGyroOnly">الجايرو فقط</button>
+<button class="btn ghost" id="goTrain">تمرين الكلوز</button>
+</div>
+</div>
+</section>
+<section class="screen" id="sDesk" hidden>
+<div class="card">
+<div class="eyebrow">معيار الكلوز</div>
+<h2>افتح الأداة من هاتفك أو الآيباد</h2>
+<p>الاختبار يقيس <strong>حركة إصبعك على الشاشة</strong> و<strong>الجايرو</strong> كما في ببجي موبايل، والماوس لا يعطي نتيجة صحيحة. افتح نفس الرابط من الهاتف أو الآيباد الذي تلعب عليه.</p>
+<div class="actions"><button class="btn ghost" id="deskPreview">معاينة الشكل فقط</button></div>
+</div>
+</section>
+<section class="screen" id="sCamBrief" hidden>
+<div class="card">
+<div class="eyebrow">المرحلة 1 من 2</div>
+<h2>الكاميرا بالإصبع</h2>
+<p>11 جولة قصيرة، والحساسية <strong>تتغيّر بين الجولات دون أن نخبرك</strong>. هذا مقصود، العب بشكل طبيعي في كل جولة. الجولة الأولى إحماء لا تُحسب.</p>
+<p>في كل جولة: <strong>8 كرات ثابتة</strong>، أصبها <strong>بأسرع وأدق ما تستطيع</strong> كأنها رأس خصم. بعدها <strong>كرة يمين ويسار</strong> و<strong>كرة فوق وتحت</strong> لمدة 4 ثوانٍ لكل واحدة، أبقِ الإيم عليها. ثم <strong>4 خصوم قريبين</strong> يظهرون بجانبك أو خلفك ويتحركون يميناً ويساراً: التفت إليهم وأبقِ الإيم على الجسم أو الرأس حتى يسقطوا. السهم البرتقالي يدلّك على مكانهم.</p>
+<p>المدة حوالي 7 دقائق. العب بجدية كأنك في مباراة، فالنتيجة من أدائك أنت.</p>
+<div class="actions"><button class="btn primary" id="startCam">جاهز</button><button class="btn ghost" data-home>رجوع</button></div>
+</div>
+</section>
+<section class="screen" id="sGyroBrief" hidden>
+<div class="card">
+<div class="eyebrow">المرحلة 2 من 2</div>
+<h2>الجايرو بالجهاز</h2>
+<p>نفس الجولات، لكن <strong>حرّك الهاتف نفسه</strong> نحو الكرة المضيئة بحركة واحدة سريعة، ثم تتبّع الكرتين المتحركتين والخصوم القريبين بالجهاز. السحب بالإصبع معطّل حتى نقيس الجايرو وحده.</p>
+<div id="gyroNeed" class="actions"><button class="btn primary" id="enableGyro">تفعيل الجايرو</button></div>
+<div id="gyroErr" class="note bad" hidden></div>
+<div id="gyroCal" hidden>
+<div class="calstep">
+<span class="tag" id="calStepTag">معايرة 1 من 2</span>
+<h3 id="calTitle">أدِر الهاتف إلى اليمين</h3>
+<p style="font-size:14px" id="calText">أمسك الهاتف بالعرض كما في اللعبة، ثم التفت به إلى <strong>اليمين</strong> ببطء، كأنك تنظر إلى خصم على يمينك.</p>
+<div class="calbar" aria-hidden="true"><i id="calFill"></i></div>
+</div>
+</div>
+<div id="gyroReady" hidden>
+<div class="gyrocheck">
+<div class="pad" aria-hidden="true"><i id="padDot"></i></div>
+<div style="display:flex;flex-direction:column;gap:8px;min-width:0;flex:1">
+<p style="font-size:14px">تمت المعايرة. حرّك الهاتف يميناً ويساراً وأعلى وأسفل، ويجب أن تتبع النقطة حركتك. إن لم تتبعها أعد المعايرة.</p>
+<div class="toggles">
+<button class="chip" id="recal">أعد المعايرة</button>
+</div>
+</div>
+</div>
+<div class="actions" style="margin-top:14px"><button class="btn primary" id="startGyro">جاهز</button></div>
+</div>
+<div class="actions"><button class="btn ghost" id="skipGyro">تخطّي الجايرو</button></div>
+</div>
+</section>
+<section class="screen" id="sTrainBrief" hidden>
+<div class="card">
+<div class="eyebrow">تمرين الكلوز اليومي</div>
+<h2>30 خصماً قريباً · حوالي 3 دقائق</h2>
+<p>يظهر الخصم بجانبك أو خلفك على بعد 4 إلى 7 أمتار ويتحرك يميناً ويساراً مثل لاعب يعمل «AD». <strong>التفت إليه بحركة واحدة</strong>، ثم <strong>أبقِ الإيم عليه</strong> حتى يسقط. الرأس يقتل أسرع بمرتين. نقيس زمن القتل، وسرعة الالتفاف، وثبات الإيم بعد الوصول، ونحفظ نتيجتك كل يوم لترى تطورك.</p>
+<div class="field"><label>طريقة التصويب</label>
+<div class="toggles" id="trainMode">
+<button class="chip" data-tm="both" aria-pressed="true">إصبع + جايرو معاً (مثل اللعب)</button>
+<button class="chip" data-tm="finger" aria-pressed="false">إصبع فقط</button>
+<button class="chip" data-tm="gyro" aria-pressed="false">جايرو فقط</button>
+</div></div>
+<p id="trainSens" style="font-size:14px"></p>
+<div class="note">العب بالأرقام التي خرجت لك من الاختبار. لا تغيّر الحساسية كل يوم، فالتطور يأتي من تثبيتها وتكرار الحركة نفسها حتى تحفظها يدك.</div>
+<div class="actions"><button class="btn primary" id="startTrain">ابدأ التمرين</button><button class="btn ghost" data-home>رجوع</button></div>
+</div>
+</section>
+<section class="screen" id="sPhase" hidden><div class="card" id="phaseCard"></div></section>
+<section class="screen" id="sFinal" hidden><div class="card" id="finalCard"></div></section>
+<div id="loading"><b>معيار الكلوز</b><span id="loadMsg">تجهيز الساحة…</span></div>
+<div id="rotate" hidden>
+<div class="phone" aria-hidden="true"></div>
+<h2>أدِر الهاتف بالعرض</h2>
+<p>الاختبار مثل اللعبة: الشاشة بالعرض.</p>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(() => {
+'use strict';
+const $ = s => document.querySelector(s);
+const cssv = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const C = {fg:cssv('--fg'),muted:cssv('--muted'),line:cssv('--line'),accent:cssv('--accent'),steel:cssv('--steel'),good:cssv('--good'),bad:cssv('--bad'),bg:cssv('--bg')};
+if(!window.THREE){ $('#loadMsg').textContent='تعذّر تحميل محرّك الرسم ثلاثي الأبعاد. تأكد من اتصال الإنترنت ثم أعد فتح الصفحة.'; return; }
+const DEG = Math.PI/180;
+const CFG = {
+trials: 20, warmup: 3, checkTrials: 12,
+convStep: 10, convTolPct: .03, convTolMin: 2, convStreak: 2, convMax: 8,
+sweep: { levels:[.7,.84,1,1.19,1.42], fine:[.93,.97,1,1.03,1.07], flicks:8, warm:1, trackSecs:4, boot:400,
+wFlick:.4, wCq:.35, wH:.15, wV:.1 },   // wide coarse grid (×0.7…×1.42, even steps in log) so the peak isn't trapped near the current value
+// close quarters: an enemy appears beside/behind you at 4–7 m and strafes; you turn and hold aim on it until it drops
+cq: { n:4, nTrain:30, dist:[4,7], ang:[45,150], speed:3.4, lat:2.0, hp:100, chestDps:260, headDps:520, timeout:4000, react:[250,700] },
+camDegPerWidth: 450,
+gyroRatio: 0.6375,
+hFov: 90, eye: 1.7,
+ballCount: 4, ballR: 0.3, ballGap: 0.9, rowDist: 10, ballY: 1.45,
+dwell: 160, timeout: 5000,   // aim must rest on the ball this long (no visible counter)
+};
+const store = {
+get(k,d){ try{ const v=localStorage.getItem('miyar3.'+k); return v==null?d:JSON.parse(v); }catch(e){ return d; } },
+set(k,v){ try{ localStorage.setItem('miyar3.'+k, JSON.stringify(v)); }catch(e){} }
+};
+const S = {
+cam: store.get('cam',100), gyro: store.get('gyro',300),
+camDeg100: store.get('camDeg100', CFG.camDegPerWidth), gyroRatio100: store.get('gyroRatio100', CFG.gyroRatio),
+calibrated: store.get('calibrated', {cam:false, gyro:false}),
+swipeIn: store.get('swipeIn',''), gyro90In: store.get('gyro90In',''),
+gmap: store.get('gmap', null),   // learned gyro axes for this phone (see calibration)
+phase:null, check:false, gyroOnly:false,
+results:{cam:null, gyro:null}, checks:{cam:null, gyro:null}, conv:{cam:null, gyro:null}, best:{cam:null, gyro:null}
+};
+$('#inCam').value=S.cam; $('#inGyro').value=S.gyro;   // compass fields start empty: built-in values unless re-measured
+const UA = navigator.userAgent;
+const isIPad = /iPad/.test(UA) || (/Macintosh/.test(UA) && navigator.maxTouchPoints > 1);
+const isIPhone = /iPhone|iPod/.test(UA);
+const isTouch = navigator.maxTouchPoints > 0 || matchMedia('(pointer:coarse)').matches;
+const standalone = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+// ---- device catalog: brand → [id, label]; ids are stable (saved choice + model-code detection use them) ----
+const DEVICES = [
+['آيفون', [
+['iphone-16pm','iPhone 16 Pro Max · 6.9 إنش'],['iphone-67','iPhone 15 Pro Max · 6.7 إنش'],['iphone-16plus','iPhone 16 Plus · 15 Plus · 6.7 إنش'],
+['iphone-14pm','iPhone 14 Pro Max · 6.7 إنش'],['iphone-pm12','iPhone 14 Plus · 13 Pro Max · 12 Pro Max'],['iphone-16p','iPhone 16 Pro · 6.3 إنش'],
+['iphone-16','iPhone 16 · 6.1 إنش'],['iphone-61','iPhone 15 · 15 Pro · 14 Pro · 6.1 إنش'],['iphone-16e','iPhone 16e'],
+['iphone-61b','iPhone 14 · 13 · 13 Pro · 6.1 إنش'],['iphone-12','iPhone 12 · 12 Pro · 6.1 إنش'],['iphone-11','iPhone 11 · XR'],
+['iphone-11pm','iPhone 11 Pro Max · XS Max'],['iphone-mini','iPhone 13 mini · 12 mini'],['iphone-11p','iPhone 11 Pro · XS · X'],
+['iphone-se','iPhone SE 2/3 · 8 · 7'],['iphone-8p','iPhone 8 Plus · 7 Plus']]],
+['آيباد', [
+['ipad-13','iPad Pro 13 (M4) · 12.9'],['ipad-air13','iPad Air 13'],['ipad-11','iPad Pro 11'],['ipad-air','iPad Air 11 · 10.9'],
+['ipad-10','iPad 10 · 11 · 10.9 إنش'],['ipad-9','iPad 9 · 8 · 7 · 10.2 إنش'],['ipad-mini','iPad mini 6 · 7'],['ipad-mini5','iPad mini 5']]],
+['سامسونج Galaxy S', [
+['s25u','Galaxy S25 Ultra'],['s25','Galaxy S25 · S25+ · S25 Edge'],['s24u','Galaxy S24 Ultra'],['s24','Galaxy S24 · S24+'],['s24fe','Galaxy S24 FE'],
+['s23u','Galaxy S23 Ultra'],['s23','Galaxy S23 · S23+'],['s23fe','Galaxy S23 FE'],['s22u','Galaxy S22 Ultra'],['s22','Galaxy S22 · S22+'],
+['s21u','Galaxy S21 Ultra'],['s21','Galaxy S21 · S21+ · S21 FE'],['s20','Galaxy S20 · S20+ · S20 Ultra · S20 FE'],['note20','Galaxy Note 20 · Note 20 Ultra'],['note10','Galaxy Note 10 · Note 10+'],['s10','Galaxy S10 · S10+ · Note 9']]],
+['سامسونج Galaxy A / M', [
+['a56','Galaxy A56 · A55'],['a54','Galaxy A54 · A53 · A52'],['a36','Galaxy A36 · A35'],['a34','Galaxy A34 · A33 · A32'],
+['a26','Galaxy A26 · A25 · A24'],['a16','Galaxy A16 · A15 · A14'],['a06','Galaxy A06 · A05 · A05s · A04'],['a73','Galaxy A73 · A72 · A71'],
+['a51','Galaxy A51 · A50 · A31 · A30'],['m','Galaxy M55 · M54 · M35 · M34 · M15'],['f','Galaxy F55 · F54 · F34 · F15']]],
+['سامسونج قابل للطي وتابلت', [
+['zfold','Galaxy Z Fold 6 · 5 · 4'],['zflip','Galaxy Z Flip 6 · 5 · 4'],['tabs10','Galaxy Tab S10 · S10 Ultra'],['tabs','Galaxy Tab S9 · S9+ · S9 Ultra · S9 FE'],
+['tabs8','Galaxy Tab S8 · S7 · S6 Lite'],['taba','Galaxy Tab A9 · A9+ · A8 · A7']]],
+['شاومي Xiaomi', [
+['x15','Xiaomi 15 · 15 Pro · 15 Ultra'],['x14','Xiaomi 14 · 14 Pro · 14 Ultra'],['x14t','Xiaomi 14T · 14T Pro'],['x13','Xiaomi 13 · 13 Pro · 13 Ultra'],
+['x13t','Xiaomi 13T · 13T Pro'],['x12','Xiaomi 12 · 12 Pro · 12T · 12T Pro'],['x11','Xiaomi 11T · 11T Pro · Mi 11 · 11 Ultra'],['x11lite','Xiaomi 11 Lite · 12 Lite · 13 Lite'],
+['mix','Xiaomi Mix Fold · Mix Flip'],['xpad7','Xiaomi Pad 7 · 7 Pro'],['xpad','Xiaomi Pad 6 · 6 Pro · Pad 5'],['rpad','Redmi Pad Pro · Redmi Pad SE · Redmi Pad']]],
+['ريدمي Redmi', [
+['rn14','Redmi Note 14 · 14 Pro · 14 Pro+'],['rn13','Redmi Note 13 · 13 Pro · 13 Pro+'],['rn12','Redmi Note 12 · 12 Pro · 12 Pro+'],
+['rn11','Redmi Note 11 · 11 Pro · 11S'],['rn10','Redmi Note 10 · 10 Pro · 10S'],['rn9','Redmi Note 9 · 9 Pro · 9S'],['rn8','Redmi Note 8 · 8 Pro'],
+['redmi14','Redmi 14C · 13 · 13C'],['redmi12','Redmi 12 · 12C · 10 · 10C'],['redmi9','Redmi 9 · 9A · 9C · 9T'],['rk','Redmi K70 · K60 · Turbo']]],
+['بوكو POCO', [
+['pocof7','POCO F7 · F7 Pro · F7 Ultra'],['pocof6','POCO F6 · F6 Pro'],['pocof5','POCO F5 · F5 Pro'],['pocof4','POCO F4 · F4 GT · F3'],
+['pocox7','POCO X7 · X7 Pro'],['pocox6','POCO X6 · X6 Pro'],['pocox5','POCO X5 · X5 Pro'],['pocox3','POCO X4 Pro · X3 Pro · X3 NFC'],
+['pocom','POCO M6 · M6 Pro · M5 · M4 Pro'],['pococ','POCO C65 · C61 · C55'],['pocopad','POCO Pad']]],
+['هواتف ألعاب', [
+['rog9','ASUS ROG Phone 9 · 9 Pro'],['rog','ASUS ROG Phone 8 · 8 Pro'],['rog7','ASUS ROG Phone 7 · 6 · 5'],
+['redmagic10','RedMagic 10 Pro · 10S Pro'],['redmagic','RedMagic 9 Pro · 9S Pro'],['redmagic8','RedMagic 8 Pro · 7 · 7S'],
+['blackshark','Black Shark 5 · 5 Pro · 4 · 4 Pro'],['legion','Lenovo Legion Phone Duel · Legion Tab'],['iqoo','iQOO 13 · 12 · Neo 9 · Neo 10']]],
+['هواوي · هونر', [
+['mate60','Huawei Mate 60 · Mate 70'],['mate50','Huawei Mate 50 · Mate 40'],['p60','Huawei Pura 70 · P60 · P50'],['p40','Huawei P40 · P30'],
+['nova','Huawei Nova 12 · 11 · 10 · 9'],['matepad','Huawei MatePad Pro · MatePad 11'],
+['honormagic','Honor Magic 7 · 6 · 5 Pro'],['honor200','Honor 200 · 90 · 70'],['honorx','Honor X9c · X9b · X8b · X7b'],['honorpad','Honor Pad 9 · Pad 8']]],
+['أوبو · ون بلس · ريلمي', [
+['oppofind','Oppo Find X8 · X7 · X6'],['opporeno','Oppo Reno 13 · 12 · 11 · 10'],['opporeno8','Oppo Reno 8 · 7 · 6'],['oppoa','Oppo A80 · A79 · A78 · A60 · A58 · A38'],['oppopad','Oppo Pad 3 · Pad 2 · Pad Air'],
+['oneplus13','OnePlus 13 · 13R'],['oneplus','OnePlus 12 · 12R · 11'],['oneplus10','OnePlus 10 Pro · 10T · 9 · 9 Pro'],['nord','OnePlus Nord 4 · Nord 3 · Nord CE 4'],['onepluspad','OnePlus Pad 2 · Pad'],
+['realmegt','Realme GT 7 · GT 6 · GT 5'],['realme','Realme 14 · 13 · 12 Pro'],['realmec','Realme C75 · C67 · C65 · C55'],['narzo','Realme Narzo 70 · 60']]],
+['فيفو Vivo', [
+['vivox','Vivo X200 · X100 · X90'],['vivov','Vivo V40 · V30 · V29'],['vivoy','Vivo Y38 · Y36 · Y28 · Y27 · Y17'],['vivot','Vivo T3 · T2']]],
+['تكنو · إنفينكس · آيتل', [
+['tecnocamon','Tecno Camon 30 · Camon 20'],['tecnopova','Tecno Pova 6 · Pova 5 · Pova 4'],['tecnospark','Tecno Spark 30 · 20 · 10'],['tecnophantom','Tecno Phantom V Fold · X2'],
+['infinixgt','Infinix GT 20 Pro · GT 10 Pro'],['infinixnote','Infinix Note 40 · Note 30'],['infinixhot','Infinix Hot 50 · Hot 40 · Hot 30'],['infinixzero','Infinix Zero 40 · Zero 30'],
+['itel','itel S24 · P55 · A70']]],
+['شركات أخرى', [
+['pixel9','Google Pixel 9 · 9 Pro · 9 Pro XL'],['pixel','Google Pixel 8 · 8 Pro · 8a'],['pixel7','Google Pixel 7 · 7a · 6 · 6a'],
+['nothing','Nothing Phone 3a · 2a · 2 · 1'],['moto','Motorola Edge 50 · Edge 40 · Razr'],['motog','Motorola Moto G85 · G84 · G54 · G34'],
+['sony','Sony Xperia 1 VI · 5 V · 10 VI'],['nubia','ZTE Nubia · Nubia Neo 2'],['nokia','Nokia G · X series'],['lenovotab','Lenovo Tab P12 · M10'],
+['android-phone','هاتف أندرويد آخر'],['android-tab','تابلت أندرويد آخر']]]
+];
+// older saved ids from earlier versions map to the new ones
+const DEVICE_ALIAS = {s23:'s23', a55:'a56', a35:'a36', a15:'a16', rn13:'rn13', redmi:'redmi14', pocof:'pocof6', pocox:'pocox6',
+  rog:'rog', redmagic:'redmagic', huawei:'nova', oppo:'opporeno', realme:'realme', tecno:'tecnocamon', infinix:'infinixgt',
+  x13:'x13', 'ipad-air':'ipad-air'};
+function renderDevices(filter){
+  const q=(filter||'').trim().toLowerCase(), sel=$('#inDevice'), keep=S.device||sel.value;
+  let html='', n=0;
+  for(const [brand, list] of DEVICES){
+    const hits = q ? list.filter(([id,label])=>(label+' '+brand).toLowerCase().includes(q)) : list;
+    if(!hits.length) continue; n+=hits.length;
+    html += `<optgroup label="${brand}">` + hits.map(([id,label])=>`<option value="${id}">${label}</option>`).join('') + '</optgroup>';
+  }
+  if(!n) html = '<option value="" disabled>لا يوجد جهاز بهذا الاسم، اختر «هاتف أندرويد آخر»</option>' +
+    '<option value="android-phone">هاتف أندرويد آخر</option><option value="android-tab">تابلت أندرويد آخر</option>';
+  sel.innerHTML = html;
+  if([...sel.options].some(o=>o.value===keep)) sel.value=keep;
+  else if(q && n){ const first=[...sel.options].find(o=>o.value); if(first){ sel.value=first.value; S.device=first.value; } }
+  $('#devCount').textContent = q ? `${n} نتيجة` : `${DEVICES.reduce((a,[,l])=>a+l.length,0)} جهاز`;
+}
+
+function detectDevice(){
+// iPhone / iPad: exact CSS screen sizes (orientation-free)
+const a=Math.min(screen.width,screen.height), b=Math.max(screen.width,screen.height);
+if(isIPhone){
+if(b>=956) return 'iphone-16pm'; if(b>=932) return 'iphone-67'; if(b>=926) return 'iphone-pm12';
+if(b>=896) return a>=414 ? 'iphone-11' : 'iphone-11'; if(b>=874) return 'iphone-16p'; if(b>=852) return 'iphone-61';
+if(b>=844) return 'iphone-61b'; if(b>=812) return 'iphone-mini'; if(b>=736) return 'iphone-8p'; return 'iphone-se'; }
+if(isIPad){ if(b>=1366) return 'ipad-13'; if(b>=1194) return 'ipad-11'; if(b>=1180) return 'ipad-air'; if(b>=1133 && a<=744) return 'ipad-mini'; if(b>=1080) return 'ipad-9'; return 'ipad-mini5'; }
+if(/Android/.test(UA)) return a>=600 ? 'android-tab' : 'android-phone';
+return null;
+}
+// Android: the phone's model code (e.g. SM-S928B = Galaxy S24 Ultra) from Chrome, or from the user agent
+const MODEL_MAP = [
+[/^SM-S938/,'s25u'],[/^SM-S93[0-7]/,'s25'],[/^SM-S928/,'s24u'],[/^SM-S92[0-7]/,'s24'],[/^SM-S721/,'s24fe'],
+[/^SM-S918/,'s23u'],[/^SM-S91[0-7]/,'s23'],[/^SM-S711/,'s23fe'],[/^SM-S908/,'s22u'],[/^SM-S90[0-7]/,'s22'],
+[/^SM-G998/,'s21u'],[/^SM-G99[0-7]/,'s21'],[/^SM-G98|^SM-G78/,'s20'],[/^SM-N98/,'note20'],[/^SM-N97/,'note10'],[/^SM-G97|^SM-N96/,'s10'],
+[/^SM-A5[56]/,'a56'],[/^SM-A5[234]/,'a54'],[/^SM-A3[56]/,'a36'],[/^SM-A3[234]/,'a34'],[/^SM-A2[456]/,'a26'],[/^SM-A1[456]/,'a16'],
+[/^SM-A0[456]/,'a06'],[/^SM-A7[123]/,'a73'],[/^SM-A(5[01]|3[01])/,'a51'],[/^SM-M/,'m'],[/^SM-E/,'f'],
+[/^SM-F9/,'zfold'],[/^SM-F7/,'zflip'],[/^SM-X(82|92|62)/,'tabs10'],[/^SM-X(71|81|91|51|61)/,'tabs'],[/^SM-(X70|X80|X90|T97|T87|P6)/,'tabs8'],[/^SM-(X1|X2|T2|T5)/,'taba'],
+[/Pixel 9/i,'pixel9'],[/Pixel 8/i,'pixel'],[/Pixel [67]/i,'pixel7'],
+[/^ASUS_AI25/i,'rog9'],[/^ASUS_AI24/i,'rog'],[/^ASUS_AI2|ROG/i,'rog7'],
+[/^NX7(9|89)/i,'redmagic10'],[/^NX769/i,'redmagic'],[/^NX7/i,'redmagic8'],[/SHARK/i,'blackshark'],[/Legion|L7\d{4}/i,'legion'],
+[/^(A06[0-9]|A142|AIN)/,'nothing'],[/moto g/i,'motog'],[/moto|motorola|razr/i,'moto'],[/^XQ-/,'sony'],
+[/^RMX/i,'realme'],[/^PJ[A-Z]/,'oneplus'],[/^TECNO C/i,'tecnocamon'],[/^TECNO L/i,'tecnopova'],[/^TECNO K/i,'tecnospark'],[/^TECNO/i,'tecnocamon'],
+[/^itel/i,'itel'],[/POCO F/i,'pocof5'],[/POCO X/i,'pocox5'],[/POCO M/i,'pocom'],[/Redmi Note 13/i,'rn13'],[/Redmi Note 12/i,'rn12'],
+[/Redmi Note 11/i,'rn11'],[/Redmi Note 10/i,'rn10'],[/Redmi Note 9/i,'rn9'],[/Redmi/i,'redmi12']
+];
+let detectedModel='';
+function mapModel(m){ for(const [re,id] of MODEL_MAP) if(re.test(m)) return id; return null; }
+function applyModel(m){
+if(!m) return; detectedModel=m; const id=mapModel(m);
+if(id && !store.get('device', null)){ $('#devSearch').value=''; renderDevices(''); $('#inDevice').value=id; }
+$('#devHint').textContent = id ? `اكتشفنا جهازك (${m})، غيّره إن كان خطأ.` : `رمز جهازك: ${m}. اختر جهازك من القائمة.`;
+}
+if(/Android/.test(UA)){
+if(navigator.userAgentData && navigator.userAgentData.getHighEntropyValues){
+navigator.userAgentData.getHighEntropyValues(['model']).then(v=>applyModel(v.model)).catch(()=>{});
+} else { const mm=UA.match(/Android [\d.]+; ([^;)]+?)(?: Build|\))/); if(mm && mm[1]!=='K') applyModel(mm[1].trim()); }
+}
+const detected = detectDevice();
+renderDevices('');
+{ const saved=store.get('device', null); S.device = (saved && (DEVICE_ALIAS[saved]||saved)) || detected || 'iphone-67'; }
+$('#inDevice').value = S.device;
+$('#devSearch').addEventListener('input', e=>renderDevices(e.target.value));
+$('#inDevice').addEventListener('change', e=>{ S.device=e.target.value; });
+if(!$('#inDevice').value) $('#inDevice').value = detected || 'iphone-67';   // an older saved device id
+$('#devHint').textContent = detected ? 'اكتشفنا جهازك من مقاس الشاشة، غيّره إن كان خطأ.' : 'اختر جهازك الذي تلعب عليه.';
+$('#iosNote').hidden = !((isIPhone) && !standalone);
+const deviceLabel = () => { const o=$('#inDevice').selectedOptions[0]; return o ? o.textContent.split('·')[0].trim() + (o.textContent.includes('·') ? ' · ' + o.textContent.split('·')[1].trim() : '') : ''; };
+const glc = $('#gl');
+const renderer = new THREE.WebGLRenderer({canvas:glc, antialias:true, powerPreference:'high-performance'});
+renderer.outputEncoding = THREE.sRGBEncoding;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.95;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
+renderer.shadowMap.autoUpdate = false;   // the scene is static: shadows are rendered once, not every frame
+const refreshShadows = () => { renderer.shadowMap.needsUpdate = true; };
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(60, 1, 0.01, 900);
+camera.rotation.order = 'YXZ';
+camera.position.set(0, CFG.eye, 0);
+scene.add(camera);
+const hud = $('#hud2d'), hx = hud.getContext('2d');
+let W=0, H=0, DPR=1;
+function resize(){
+DPR = Math.min(window.devicePixelRatio||1, 1.5);
+W = innerWidth; H = innerHeight;
+renderer.setPixelRatio(DPR); renderer.setSize(W,H,false);
+const aspect = W/H;
+camera.aspect = aspect;
+camera.fov = 2*Math.atan(Math.tan(CFG.hFov*DEG/2)/aspect)/DEG;
+camera.updateProjectionMatrix();
+hud.width = W*DPR; hud.height = H*DPR; hx.setTransform(DPR,0,0,DPR,0,0);
+$('#rotate').hidden = !(matchMedia('(pointer:coarse)').matches && H > W);
+}
+addEventListener('resize', resize); resize();
+function canvasTex(w,h,draw,rep){
+const c=document.createElement('canvas'); c.width=w; c.height=h; draw(c.getContext('2d'),w,h);
+const t=new THREE.CanvasTexture(c); t.encoding=THREE.sRGBEncoding;
+t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+if(rep){ t.wrapS=t.wrapT=THREE.RepeatWrapping; t.repeat.set(rep,rep); }
+return t;
+}
+function rnd(seed){ let s=seed>>>0; return ()=>{ s=(s*1664525+1013904223)>>>0; return s/4294967296; }; }
+const sky = new THREE.Mesh(new THREE.SphereGeometry(800,32,16), new THREE.ShaderMaterial({
+side:THREE.BackSide, depthWrite:false,
+uniforms:{top:{value:new THREE.Color(0x4b78a8)}, mid:{value:new THREE.Color(0xa9c0d4)}, bot:{value:new THREE.Color(0xd8dcd6)}},
+vertexShader:'varying vec3 vP; void main(){ vP=normalize(position); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
+fragmentShader:'uniform vec3 top; uniform vec3 mid; uniform vec3 bot; varying vec3 vP; void main(){ float h=vP.y; vec3 c = h>0.0 ? mix(mid, top, pow(clamp(h,0.0,1.0),0.55)) : mix(mid, bot, clamp(-h*6.0,0.0,1.0)); gl_FragColor=vec4(c,1.0); }'
+}));
+scene.add(sky);
+scene.fog = new THREE.Fog(0xb4c3cf, 90, 620);
+scene.add(new THREE.HemisphereLight(0xcfe0f5, 0x5a4c38, 0.75));
+const sun = new THREE.DirectionalLight(0xfff0d8, 1.35);
+sun.position.set(-40, 70, 25); sun.castShadow = true;
+sun.shadow.mapSize.set(1024,1024);
+Object.assign(sun.shadow.camera, {left:-45,right:45,top:45,bottom:-45,near:1,far:200});
+sun.shadow.bias = -0.0006;
+scene.add(sun); scene.add(sun.target);
+const groundTex = canvasTex(512,512,(g,w,h)=>{
+g.fillStyle='#7a6a52'; g.fillRect(0,0,w,h);
+const r=rnd(7);
+for(let i=0;i<9000;i++){ const v=r(); g.fillStyle=`rgba(${v<.5?40:200},${v<.5?32:180},${v<.5?20:150},${0.05+r()*0.08})`; g.fillRect(r()*w,r()*h,1+r()*3,1+r()*3); }
+for(let i=0;i<40;i++){ g.fillStyle=`rgba(60,48,32,${0.08+r()*0.1})`; g.beginPath(); g.ellipse(r()*w,r()*h,10+r()*40,6+r()*20,r()*3,0,7); g.fill(); }
+}, 60);
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(900,900), new THREE.MeshStandardMaterial({map:groundTex, roughness:1}));
+ground.rotation.x = -Math.PI/2; ground.receiveShadow = true; scene.add(ground);
+const padTex = canvasTex(256,256,(g,w,h)=>{
+g.fillStyle='#9b9a94'; g.fillRect(0,0,w,h); const r=rnd(3);
+for(let i=0;i<3000;i++){ g.fillStyle=`rgba(0,0,0,${r()*0.06})`; g.fillRect(r()*w,r()*h,2,2); }
+g.strokeStyle='rgba(40,40,40,.35)'; g.lineWidth=2; g.strokeRect(1,1,w-2,h-2);
+}, 1);
+padTex.repeat.set(6,6);
+const pad = new THREE.Mesh(new THREE.PlaneGeometry(12,12), new THREE.MeshStandardMaterial({map:padTex, roughness:.95}));
+pad.rotation.x=-Math.PI/2; pad.position.y=0.01; pad.receiveShadow=true; scene.add(pad);
+const contTex = (base)=>canvasTex(256,128,(g,w,h)=>{
+g.fillStyle=base; g.fillRect(0,0,w,h);
+for(let x=0;x<w;x+=10){ g.fillStyle='rgba(0,0,0,.18)'; g.fillRect(x,0,3,h); g.fillStyle='rgba(255,255,255,.06)'; g.fillRect(x+4,0,2,h); }
+const r=rnd(base.length*31); for(let i=0;i<300;i++){ g.fillStyle=`rgba(90,50,20,${r()*0.15})`; g.fillRect(r()*w,r()*h,2+r()*6,1+r()*4); }
+});
+const contMats = ['#8c3b2c','#3e5a6e','#5d6b3a','#9a7b3b','#5b5f66'].map(c=>new THREE.MeshStandardMaterial({map:contTex(c), roughness:.75, metalness:.25}));
+const R = rnd(42);
+function addBox(w,h,d,mat,x,z,ry,y0){ const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat); m.position.set(x,(y0||0)+h/2,z); m.rotation.y=ry||0; m.castShadow=m.receiveShadow=true; scene.add(m); return m; }
+for(let i=0;i<22;i++){
+const a=(i/22)*Math.PI*2 + R()*0.15, dist=34+R()*24;
+const x=Math.sin(a)*dist, z=-Math.cos(a)*dist, mat=contMats[Math.floor(R()*contMats.length)];
+addBox(6.1,2.6,2.44,mat,x,z,a+Math.PI/2+(R()-.5)*0.5);
+if(R()<.35) addBox(6.1,2.6,2.44,contMats[Math.floor(R()*contMats.length)],x,z,a+Math.PI/2+(R()-.5)*0.3,2.6);
+}
+const crateMat = new THREE.MeshStandardMaterial({map:canvasTex(128,128,(g,w,h)=>{
+g.fillStyle='#8a6a43'; g.fillRect(0,0,w,h); g.strokeStyle='#5a4228'; g.lineWidth=8; g.strokeRect(4,4,w-8,h-8);
+g.beginPath(); g.moveTo(8,8); g.lineTo(w-8,h-8); g.stroke();
+for(let y=0;y<h;y+=16){ g.fillStyle='rgba(0,0,0,.12)'; g.fillRect(0,y,w,2); }
+}), roughness:.9});
+for(let i=0;i<16;i++){ const a=R()*Math.PI*2, d=14+R()*16, s=0.9+R()*0.5; addBox(s,s,s,crateMat,Math.sin(a)*d,-Math.cos(a)*d,R()*3); }
+const bagMat = new THREE.MeshStandardMaterial({color:0x9c8a62, roughness:1});
+const bagGeo = new THREE.SphereGeometry(0.5,10,6); bagGeo.scale(1,0.38,0.62);
+const bags = new THREE.InstancedMesh(bagGeo, bagMat, 7*15);
+bags.castShadow = bags.receiveShadow = true; scene.add(bags);
+{ const o=new THREE.Object3D(); let n=0;
+for(let w=0; w<7; w++){
+const a=(0.5+w/7*1.0)*Math.PI*2*0.5 + Math.PI*0.25 + R()*0.2, d=11+R()*10, rot=a+Math.PI/2;
+for(let rr=0; rr<3; rr++) for(let k=0;k<5;k++){
+const off=(k-2)*0.92+(rr%2?0.46:0);
+o.position.set(Math.sin(a)*d-Math.cos(rot)*off, 0.18+rr*0.34, -Math.cos(a)*d-Math.sin(rot)*off);
+o.rotation.set(0, rot+(R()-.5)*0.2, 0); o.updateMatrix(); bags.setMatrixAt(n++, o.matrix);
+}
+}
+bags.instanceMatrix.needsUpdate = true; }
+const hillMat = new THREE.MeshStandardMaterial({color:0x5d6a4a, roughness:1, flatShading:true});
+for(let i=0;i<18;i++){ const a=(i/18)*Math.PI*2, d=230+R()*90, h=25+R()*45;
+const m=new THREE.Mesh(new THREE.ConeGeometry(60+R()*60,h,7),hillMat); m.position.set(Math.sin(a)*d,h/2-4,-Math.cos(a)*d); scene.add(m); }
+const gun = new THREE.Group();
+camera.add(gun);
+const M = {
+metal: new THREE.MeshStandardMaterial({color:0x3a3f46, metalness:.35, roughness:.42}),
+dark: new THREE.MeshStandardMaterial({color:0x26292e, metalness:.25, roughness:.55}),
+tan: new THREE.MeshStandardMaterial({color:0x8a7656, metalness:.05, roughness:.78}),
+glove: new THREE.MeshStandardMaterial({color:0x2a2721, roughness:.9}),
+sleeve: new THREE.MeshStandardMaterial({color:0x4b5236, roughness:.95}),
+glass: new THREE.MeshStandardMaterial({color:0x223344, metalness:.2, roughness:.1, transparent:true, opacity:.55}),
+red: new THREE.MeshBasicMaterial({color:0xff3b2f})
+};
+function part(geo, mat, x,y,z, rx,ry,rz, parent){ const m=new THREE.Mesh(geo,mat); m.position.set(x,y,z); m.rotation.set(rx||0,ry||0,rz||0); m.castShadow=false; (parent||gun).add(m); return m; }
+const box=(w,h,d)=>new THREE.BoxGeometry(w,h,d), cyl=(r1,r2,l,s)=>new THREE.CylinderGeometry(r1,r2,l,s||16);
+part(box(.058,.05,.30), M.metal, 0,.02,0);
+part(box(.054,.05,.22), M.metal, 0,-.028,.02);
+part(box(.032,.012,.40), M.dark, 0,.051,-.04);
+for(let i=0;i<20;i++) part(box(.036,.006,.008), M.dark, 0,.06,.15-i*.02);
+part(box(.064,.068,.30), M.tan, 0,.012,-.30);
+for(let i=0;i<5;i++){ part(box(.002,.024,.032), M.dark, .033,.012,-.2-i*.05); part(box(.002,.024,.032), M.dark, -.033,.012,-.2-i*.05); }
+part(cyl(.011,.011,.24), M.dark, 0,.012,-.57, Math.PI/2);
+part(box(.026,.03,.03), M.dark, 0,.012,-.47);
+const muz = part(cyl(.019,.019,.07,8), M.dark, 0,.012,-.71, Math.PI/2);
+for(let i=0;i<3;i++) part(box(.04,.006,.01), M.metal, 0,.03,-.69-i*.018);
+part(box(.04,.12,.075), M.tan, 0,-.11,-.02, -.12);
+part(box(.04,.1,.072), M.tan, 0,-.215,-.045, -.32);
+part(box(.038,.12,.05), M.dark, 0,-.10,.13, .38);
+part(box(.006,.006,.07), M.dark, 0,-.07,.08);
+part(cyl(.017,.017,.16), M.dark, 0,.01,.22, Math.PI/2);
+part(box(.05,.085,.17), M.tan, 0,-.005,.34);
+part(box(.054,.1,.02), M.dark, 0,-.005,.43);
+part(box(.03,.01,.03), M.dark, 0,.048,.15);
+part(box(.002,.02,.06), M.dark, .03,.025,0);
+const sight = new THREE.Group(); gun.add(sight); sight.position.set(0,.085,-.02);
+part(box(.04,.012,.06), M.dark, 0,-.02,0,0,0,0,sight);
+part(cyl(.022,.022,.065,20), M.metal, 0,.008,0, Math.PI/2,0,0,sight);
+part(new THREE.CircleGeometry(.018,20), M.glass, 0,.008,-.033, 0,Math.PI,0,sight);
+part(new THREE.SphereGeometry(.0025,8,8), M.red, 0,.008,-.03,0,0,0,sight);
+const rh = new THREE.Group(); gun.add(rh); rh.position.set(.005,-.1,.14); rh.rotation.x=.38;
+part(new THREE.SphereGeometry(.045,14,10), M.glove, .03,.0,.0,0,0,0,rh).scale.set(1,1.25,1.05);
+for(let i=0;i<4;i++) part(cyl(.012,.011,.07,8), M.glove, -.01,.04-i*.026,-.02, 0,0,Math.PI/2,rh);
+part(cyl(.012,.01,.06,8), M.glove, -.02,.06,.03, -.6,0,.2,rh);
+const lh = new THREE.Group(); gun.add(lh); lh.position.set(-.01,-.03,-.33);
+part(new THREE.SphereGeometry(.045,14,10), M.glove, -.03,-.02,0,0,0,0,lh).scale.set(1.2,.9,1.25);
+for(let i=0;i<4;i++) part(cyl(.011,.01,.07,8), M.glove, .03,.02,.03-i*.022, 0,0,-.25,lh);
+function limb(a, b, r1, r2, mat){
+const A=new THREE.Vector3(...a), B=new THREE.Vector3(...b), len=A.distanceTo(B);
+const m=new THREE.Mesh(cyl(r2,r1,len,14), mat);
+m.position.copy(A).add(B).multiplyScalar(.5);
+m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0), B.clone().sub(A).normalize());
+gun.add(m); return m;
+}
+limb([.03,-.15,.16], [.16,-.42,.42], .042, .055, M.glove);   // right wrist
+limb([.1,-.3,.32], [.3,-.62,.62], .05, .065, M.sleeve);       // right forearm
+limb([-.05,-.06,-.33], [-.2,-.3,-.05], .04, .052, M.glove);    // left wrist
+limb([-.14,-.22,-.15], [-.36,-.55,.25], .05, .066, M.sleeve);  // left forearm
+const vmLight = new THREE.PointLight(0xfff2e0, .6, 3); vmLight.position.set(-.3,.4,.2); camera.add(vmLight);
+const GUN_BASE = new THREE.Vector3(.16,-.17,-.46);
+gun.scale.setScalar(.82);
+gun.position.copy(GUN_BASE); gun.rotation.set(0,.05,0);
+const seenMat = new Set();
+function linearize(m){ if(!m || seenMat.has(m) || m.type==='ShaderMaterial') return; seenMat.add(m);
+if(m.color) m.color.convertSRGBToLinear(); if(m.emissive) m.emissive.convertSRGBToLinear(); }
+scene.traverse(o=>{ if(o.material) linearize(o.material); });
+const view = {yaw:0, pitch:0};   // degrees; yaw + = right, pitch + = up
+function applyView(){ camera.rotation.y = -view.yaw*DEG; camera.rotation.x = view.pitch*DEG; }
+const wrap = a => ((a+540)%360)-180;
+function dirFrom(yaw,pitch){ return new THREE.Vector3(Math.sin(yaw*DEG)*Math.cos(pitch*DEG), Math.sin(pitch*DEG), -Math.cos(yaw*DEG)*Math.cos(pitch*DEG)); }
+const tMat = new THREE.MeshStandardMaterial({color:0xf08a24, roughness:.35, metalness:.1, emissive:0x3a1800});
+const tMatOn = new THREE.MeshStandardMaterial({color:0xffb14d, roughness:.3, metalness:.1, emissive:0x8a4300});
+const tMatIdle = new THREE.MeshStandardMaterial({color:0x6f7b88, roughness:.55, metalness:.2});
+const poleMat = new THREE.MeshStandardMaterial({color:0x3a3d42, metalness:.6, roughness:.5});
+[tMat, tMatOn, tMatIdle, poleMat].forEach(linearize);
+const row = new THREE.Group(); scene.add(row); row.visible=false;
+const spacing = 2*CFG.ballR + CFG.ballGap;
+const balls = [];
+for(let i=0;i<CFG.ballCount;i++){
+const x = (i-(CFG.ballCount-1)/2)*spacing, pos = new THREE.Vector3(x, CFG.ballY, -CFG.rowDist);
+const m = new THREE.Mesh(new THREE.SphereGeometry(CFG.ballR,32,20), tMatIdle); m.position.copy(pos); m.castShadow=true; row.add(m);
+const pole = new THREE.Mesh(cyl(.025,.025,CFG.ballY-CFG.ballR,8), poleMat); pole.position.set(x,(CFG.ballY-CFG.ballR)/2,-CFG.rowDist); pole.castShadow=true; row.add(pole);
+const base = new THREE.Mesh(cyl(.16,.2,.06,16), poleMat); base.position.set(x,.03,-CFG.rowDist); base.castShadow=true; row.add(base);
+balls.push({mesh:m, pos});
+}
+const tRing = new THREE.Mesh(new THREE.TorusGeometry(CFG.ballR*1.45,0.022,8,48), new THREE.MeshBasicMaterial({color:0xffffff}));
+tRing.visible=false; scene.add(tRing);
+let currentIdx = -1;
+let actx = null;
+function unlockAudio(){
+try{ if(!actx){ const AC = window.AudioContext || window.webkitAudioContext; if(AC) actx = new AC(); }
+if(actx && actx.state==='suspended') actx.resume(); }catch(_){ actx=null; }
+}
+function playHit(){
+if(!actx || actx.state!=='running') return;
+try{
+const t=actx.currentTime, o=actx.createOscillator(), g=actx.createGain();
+o.type='triangle'; o.frequency.setValueAtTime(1150,t); o.frequency.exponentialRampToValueAtTime(1700,t+.05);
+g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.12,t+.006); g.gain.exponentialRampToValueAtTime(0.0001,t+.09);
+o.connect(g).connect(actx.destination); o.start(t); o.stop(t+.1);
+}catch(_){}
+}
+const burstMat = new THREE.MeshBasicMaterial({color:0xffb14d, transparent:true});
+const burstGeo = new THREE.SphereGeometry(.05,6,4);
+const burstGroup = new THREE.Group(); burstGroup.visible=false; scene.add(burstGroup);
+const burstVel = [];
+for(let i=0;i<12;i++){ burstGroup.add(new THREE.Mesh(burstGeo, burstMat)); burstVel.push(new THREE.Vector3()); }
+let burstT0 = 0;
+function spawnBurst(p){
+burstGroup.children.forEach((m,i)=>{ m.position.copy(p); burstVel[i].set(Math.random()-.5,Math.random()-.2,Math.random()-.5).normalize().multiplyScalar(2.5+Math.random()*2.5); });
+burstMat.opacity=1; burstGroup.visible=true; burstT0=performance.now();
+}
+let running=false, inputMode='none', target=null, trial=null, trials=[], spawnTimer=0;
+function ballAngles(p){
+const v = p.clone().sub(camera.position), h = Math.hypot(v.x, v.z);
+return {yaw: Math.atan2(v.x, -v.z)/DEG, pitch: Math.atan2(v.y, h)/DEG, d: v.length()};
+}
+let jumpBag = [];
+function nextBall(){
+const n = balls.length, c = currentIdx;
+if(c < 0) return Math.floor(Math.random()*n);
+if(!jumpBag.length){ jumpBag=[1,1,1,2,2,2,3,3]; for(let i=jumpBag.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [jumpBag[i],jumpBag[j]]=[jumpBag[j],jumpBag[i]]; } }
+for(let b=0; b<jumpBag.length; b++){
+const d = jumpBag[b], opts = [c-d, c+d].filter(i=>i>=0 && i<n);
+if(opts.length){ jumpBag.splice(b,1); return opts[Math.floor(Math.random()*opts.length)]; }
+}
+let i; do { i = Math.floor(Math.random()*n); } while(i===c); return i;
+}
+function spawnTarget(now){
+const idx = nextBall();
+currentIdx = idx;
+const b = balls[idx], pos = b.pos.clone(), a = ballAngles(pos);
+const tyaw = a.yaw, tpitch = a.pitch, d = a.d;
+target = {pos, yaw:tyaw, pitch:tpitch, d, rad: Math.atan(CFG.ballR/d)/DEG, born:now, idx};
+balls.forEach((o,i)=>o.mesh.material = i===idx ? tMat : tMatIdle);
+tRing.position.copy(pos); tRing.visible = true;
+const T = {x: wrap(tyaw-view.yaw), y: tpitch-view.pitch};
+trial = {y0:view.yaw, p0:view.pitch, T, D:Math.hypot(T.x,T.y), rad:target.rad, t0:now, samples:[{t:0,x:0,y:0}], inside:false, insideSince:0, dist:d};
+}
+function sampleTrial(now, record=true){
+if(!trial || !target) return;
+const t = now-trial.t0, x = wrap(view.yaw-trial.y0), y = view.pitch-trial.p0;
+if(record){
+const last = trial.samples[trial.samples.length-1];
+if(t-last.t >= 2) trial.samples.push({t,x,y}); else { last.x=x; last.y=y; }
+}
+const ang = Math.acos(Math.min(1, dirFrom(view.yaw,view.pitch).dot(dirFrom(target.yaw,target.pitch))))/DEG;
+const inside = ang <= target.rad;
+if(inside && !trial.inside){ trial.inside=true; trial.insideSince=now; }
+if(!inside){ trial.inside=false; trial.insideSince=0; }
+balls[target.idx].mesh.material = inside ? tMatOn : tMat;
+if(trial.inside && now-trial.insideSince >= CFG.dwell) finishTrial(now,true);
+else if(t > CFG.timeout) finishTrial(now,false);
+}
+function analyse(tr){
+const Sm = tr.samples; if(Sm.length<4) return null;
+const ux=tr.T.x/tr.D, uy=tr.T.y/tr.D;
+const proj = s => (s.x*ux + s.y*uy)/tr.D;
+const sp = Sm.map((s,i)=>{ if(!i) return 0; const dt=s.t-Sm[i-1].t; return dt>0 ? Math.hypot(s.x-Sm[i-1].x,s.y-Sm[i-1].y)/dt*1000 : 0; });
+let start=-1; for(let i=0;i<Sm.length;i++){ if(Math.hypot(Sm[i].x,Sm[i].y) > tr.D*0.1){ start=i; break; } }
+if(start<0) return null;
+let pk=start; for(let i=start;i<Sm.length;i++){ if(sp[i]>sp[pk]) pk=i; if(proj(Sm[i])>1.6) break; }
+const vmax = sp[pk];
+let end=Sm.length-1;
+for(let i=Math.max(start,1);i<Sm.length;i++){
+if(i+1<Sm.length && Sm[i+1].t-Sm[i].t > 80 && proj(Sm[i]) > 0.3 && sp[i] < vmax*0.5){ end=i; break; }
+if(i>pk && sp[i] < vmax*0.15){ end=i; break; }
+if(proj(Sm[i]) < proj(Sm[i-1]) - 0.003 && proj(Sm[i-1]) > 0.4){ end=i-1; break; }
+}
+const primary = proj(Sm[end]);
+let peak=-Infinity; for(const s of Sm) peak=Math.max(peak,proj(s));
+let corr=0, above=false;
+for(let i=end+1;i<Sm.length;i++){ if(!above && sp[i]>vmax*0.25){ corr++; above=true; } else if(above && sp[i]<vmax*0.12) above=false; }
+const tol = 0.07;
+const kind = primary > 1+tol ? 'over' : primary < 1-tol ? 'under' : 'good';
+return { primary, peak, kind, corr, tol, vmax, D:tr.D, dist:tr.dist,
+tPrimary: Sm[end].t, settle: tr.hitAt || Sm[Sm.length-1].t, tStart: Sm[start].t,
+prof: Sm.map((s,i)=>({t:s.t, v:sp[i], p:proj(s), q:(-s.x*uy + s.y*ux)/tr.D})) };
+}
+function finishTrial(now, hit){
+trial.hitAt = now-trial.t0;
+const a = analyse(trial), idx = trials.length, warm = sweep ? idx < CFG.sweep.warm : (!S.check && idx < CFG.warmup);
+trials.push({warm, hit, a, mt: hit ? Math.max(80, trial.hitAt - CFG.dwell) : null, D: trial.D, rad: trial.rad});
+if(hit){ spawnBurst(target.pos); playHit(); }
+balls[target.idx].mesh.material = tMatIdle; tRing.visible=false;
+const v=$('#hudVerdict');
+if(sweep){ v.textContent = hit ? '✓' : '✗'; v.style.color = hit ? C.good : C.bad; }   // blind: no hints
+else if(warm){ v.textContent='إحماء'; v.style.color=C.muted; }
+else if(a){ v.textContent = a.kind==='over'?'تجاوز ثم رجوع':a.kind==='under'?'توقف قبل الكرة':'مباشر'; v.style.color = a.kind==='over'?C.bad:a.kind==='under'?C.steel:C.good; }
+else { v.textContent='لم تتحرك'; v.style.color=C.muted; }
+const total = sweep ? CFG.sweep.flicks : S.check ? CFG.checkTrials : CFG.trials;
+$('#hudCount').textContent = trials.length;
+target=null; trial=null;
+if(trials.length >= total) spawnTimer = setTimeout(()=>{ if(running) startTracking('h'); }, 600);
+else spawnTimer = setTimeout(()=>{ if(running) spawnTarget(performance.now()); }, 450 + Math.random()*350);
+}
+const TRK = { lead:1.6, secs:12, skip:1.0,
+h:{amp:2.2, period:3.2, label:'تتبّع ←→', banner:'تتبّع الكرة يميناً ويساراً، وأبقِ الإيم عليها'},
+v:{amp:0.8, period:2.8, label:'تتبّع ↑↓', banner:'تتبّع الكرة للأعلى وللأسفل، وأبقِ الإيم عليها'} };
+const trackBall = new THREE.Mesh(new THREE.SphereGeometry(CFG.ballR,32,20), tMat); trackBall.castShadow=true; trackBall.visible=false; scene.add(trackBall);
+let track=null, trackRes={h:null, v:null};
+const trackSecs = () => sweep ? CFG.sweep.trackSecs : S.check ? 8 : TRK.secs;   // shorter tracking in sweep/stabilization rounds
+const trackLead = () => sweep ? 0.9 : TRK.lead;
+function trackPos(axis, p){ return axis==='h' ? new THREE.Vector3(p, CFG.ballY, -CFG.rowDist) : new THREE.Vector3(0, CFG.ballY+p, -CFG.rowDist); }
+function startTracking(axis){
+if(!running) return;
+row.visible=false; refreshShadows();
+const now=performance.now();
+track={axis, t0:now, last:now, pos:0, vel:0, dir:Math.random()<.5?-1:1, next:0.5+Math.random()*0.6, samples:[]};
+trackBall.position.copy(trackPos(axis,0)); trackBall.visible=true; trackBall.material=tMat;
+const a=ballAngles(trackBall.position); view.yaw=a.yaw; view.pitch=a.pitch;
+$('#hudPhase').textContent = sweep ? sweepLabel() + ' · ' + TRK[axis].label : (S.phase==='cam'?'الكاميرا · ':'الجايرو · ') + TRK[axis].label;
+$('#hudCount').textContent='0'; $('#hudTotal').textContent=trackSecs(); $('#hudVerdict').textContent='';
+const bn=$('#banner'); bn.textContent=TRK[axis].banner; bn.hidden=false;
+}
+function updateTracking(now){
+const cfg=TRK[track.axis], dt=Math.min(.05,(now-track.last)/1000); track.last=now;
+const t=(now-track.t0)/1000, m=t-trackLead();
+if(m < 0) return;
+$('#banner').hidden = m > 0.6;
+track.pos = cfg.amp * Math.sin(2*Math.PI*m/cfg.period);
+trackBall.position.copy(trackPos(track.axis, track.pos));
+const a=ballAngles(trackBall.position);
+const on = Math.hypot(view.yaw-a.yaw, view.pitch-a.pitch) <= Math.atan(CFG.ballR/a.d)/DEG;
+trackBall.material = on ? tMatOn : tMat;
+track.samples.push({t:m, ay:view.yaw, ap:view.pitch, ty:a.yaw, tp:a.pitch, rad:Math.atan(CFG.ballR/a.d)/DEG});
+$('#hudCount').textContent = Math.min(trackSecs(), Math.floor(m));
+if(m >= trackSecs()) finishTracking();
+}
+function finishTracking(){
+const axis=track.axis;
+if(sweep){
+sweep.cur.track[axis] = trackSegments(track.samples);
+track=null; trackBall.visible=false; $('#banner').hidden=true; playHit();
+if(axis==='h') spawnTimer=setTimeout(()=>startTracking('v'), 500);
+else spawnTimer=setTimeout(()=>startCQ(CFG.cq.n, res=>{ sweep.cur.cq=res; endBlock(); }), 400);
+return;
+}
+trackRes[axis]=analyseTrack(track.samples, axis);
+track=null; trackBall.visible=false; $('#banner').hidden=true; playHit();
+if(axis==='h') spawnTimer=setTimeout(()=>startTracking('v'), 700);
+else spawnTimer=setTimeout(endPhase, 400);
+}
+function analyseTrack(samples, axis){
+const Sm = samples.filter(s=>s.t>=TRK.skip);
+if(Sm.length < 40) return null;
+const A = Sm.map(s=>axis==='h'?s.ay:s.ap), T = Sm.map(s=>axis==='h'?s.ty:s.tp), ts=Sm.map(s=>s.t*1000);
+const t0=ts[0], tN=ts[ts.length-1], step=10;
+const interp = (arr, t)=>{ let i=0; while(i<ts.length-2 && ts[i+1]<t) i++; const f=(t-ts[i])/Math.max(1,ts[i+1]-ts[i]); return arr[i]+(arr[i+1]-arr[i])*Math.max(0,Math.min(1,f)); };
+const grid=[]; for(let t=t0;t<=tN;t+=step) grid.push(t);
+const Ag=grid.map(t=>interp(A,t)), Tg=grid.map(t=>interp(T,t));
+let bestL=0, bestC=-Infinity;
+for(let L=0; L<=400; L+=10){
+const sh=L/step, n=Ag.length-sh; if(n<20) break;
+let ma=0, mt=0; for(let i=0;i<n;i++){ ma+=Ag[i+sh]; mt+=Tg[i]; } ma/=n; mt/=n;
+let c=0, va=0, vt=0; for(let i=0;i<n;i++){ const x=Ag[i+sh]-ma, y=Tg[i]-mt; c+=x*y; va+=x*x; vt+=y*y; }
+const r=c/Math.sqrt(va*vt||1); if(r>bestC){ bestC=r; bestL=L; }
+}
+const sh=bestL/step;
+const legs=[]; let s0=0;
+for(let i=2;i<Tg.length;i++){
+const d1=Tg[i-1]-Tg[i-2], d2=Tg[i]-Tg[i-1];
+if(Math.sign(d1)!==Math.sign(d2) && Math.abs(d2)>1e-4){ legs.push([s0,i-1]); s0=i-1; }
+}
+legs.push([s0,Tg.length-1]);
+const ratios=[];
+for(const [i0,i1] of legs){
+if(i1+sh >= Ag.length) continue;
+const dT=Tg[i1]-Tg[i0], dA=Ag[i1+sh]-Ag[i0+sh];
+if(Math.abs(dT) < 2.5) continue;          // ignore tiny legs
+ratios.push(dA/dT);
+}
+if(ratios.length < 3) return null;
+const k=median(ratios), [lo,hi]=bootstrapCI(ratios, 600);
+let on=0, se=0; for(const s of Sm){ const e=Math.hypot(s.ay-s.ty, s.ap-s.tp); if(e<=s.rad) on++; se+=e*e; }
+const show = grid.filter((_,i)=>i%3===0).map((t,j)=>({t:(t-t0)/1000, a:Ag[j*3]-Tg[0], b:Tg[j*3]-Tg[0]}));
+return {axis, k, lo, hi, lag:bestL, corr:bestC, onPct:on/Sm.length, rms:Math.sqrt(se/Sm.length), legs:ratios.length, show};
+}
+// ---- close-quarters enemy: turn to it (45–150° away), then keep aim on a strafing body until it drops ----
+const enemy = new THREE.Group(); enemy.visible=false; scene.add(enemy);
+const eMat = new THREE.MeshStandardMaterial({color:0xf08a24, roughness:.4, metalness:.1, emissive:0x3a1800});
+const eMatOn = new THREE.MeshStandardMaterial({color:0xffc070, roughness:.3, metalness:.1, emissive:0xa04c00});
+const eMatHead = new THREE.MeshStandardMaterial({color:0xe0533f, roughness:.4, metalness:.1, emissive:0x3a0a00});
+[eMat, eMatOn, eMatHead].forEach(linearize);
+const eBody = new THREE.Mesh(cyl(.24,.2,.9,16), eMat); eBody.position.y=1.0; enemy.add(eBody);
+const eHead = new THREE.Mesh(new THREE.SphereGeometry(.14,20,14), eMatHead); eHead.position.y=1.63; enemy.add(eHead);
+const eLegs = [-.11,.11].map(x=>{ const m=new THREE.Mesh(cyl(.09,.08,.62,10), eMat); m.position.set(x,.31,0); enemy.add(m); return m; });
+const eParts = [eBody, eHead, ...eLegs];
+const ray = new THREE.Raycaster();
+let cq = null;
+const U = (a,b) => a + Math.random()*(b-a);
+function startCQ(n, onDone, opts={}){
+  if(!running) return;
+  row.visible=false; target=null; trial=null; refreshShadows();
+  cq = {n, i:0, res:[], onDone, train:!!opts.train, cur:null, side: Math.random()<.5?-1:1};
+  $('#hudPhase').textContent = (sweep ? sweepLabel()+' · ' : opts.train ? 'تمرين · ' : '') + 'كلوز';
+  $('#hudCount').textContent='0'; $('#hudTotal').textContent=n; $('#hudVerdict').textContent='';
+  const bn=$('#banner'); bn.textContent='خصم قريب سيظهر حولك: التفت إليه وأبقِ الإيم عليه حتى يسقط'; bn.hidden=false;
+  spawnTimer = setTimeout(()=>{ if(!running||!cq) return; bn.hidden=true; spawnEnemy(performance.now()); }, opts.train ? 1400 : 1100);
+}
+function spawnEnemy(now){
+  cq.side = Math.random()<.7 ? -cq.side : cq.side;   // mostly alternate sides, sometimes repeat
+  const yaw = view.yaw + cq.side*U(CFG.cq.ang[0], CFG.cq.ang[1]), d = U(CFG.cq.dist[0], CFG.cq.dist[1]);
+  const base = new THREE.Vector3(Math.sin(yaw*DEG)*d, 0, -Math.cos(yaw*DEG)*d);
+  const lat = new THREE.Vector3(Math.cos(yaw*DEG), 0, Math.sin(yaw*DEG));
+  cq.cur = {t0:now, base, lat, d, off:U(-.6,.6), dir:Math.random()<.5?-1:1, next:now+U(CFG.cq.react[0],CFG.cq.react[1]), hp:CFG.cq.hp, first:0, on:0, eng:0, head:0, last:now};
+  enemy.position.copy(base); enemy.rotation.y = -yaw*DEG; enemy.visible=true;
+}
+function updateCQ(now){
+  const e=cq.cur; if(!e) return;
+  const dt=Math.min(.1,Math.max(0,(now-e.last)/1000)); e.last=now;
+  if(now>=e.next){ if(Math.random()<.75) e.dir=-e.dir; e.next=now+U(CFG.cq.react[0],CFG.cq.react[1]); }
+  e.off += e.dir*CFG.cq.speed*dt;
+  if(Math.abs(e.off)>CFG.cq.lat){ e.off=Math.sign(e.off)*CFG.cq.lat; e.dir=-e.dir; }
+  enemy.position.copy(e.base).addScaledVector(e.lat, e.off);
+  enemy.updateMatrixWorld(true);
+  ray.set(camera.position, dirFrom(view.yaw, view.pitch));
+  const hit = ray.intersectObjects(eParts, false)[0], part = hit && hit.object;
+  if(part && !e.first) e.first=now;
+  if(e.first){ e.eng+=dt; if(part){ e.on+=dt; if(part===eHead) e.head+=dt; } }
+  if(part) e.hp -= (part===eHead ? CFG.cq.headDps : CFG.cq.chestDps)*dt;
+  eBody.material = eLegs[0].material = eLegs[1].material = part ? eMatOn : eMat;
+  const age = now-e.t0;
+  if(e.hp<=0 || age>CFG.cq.timeout){
+    const kill = e.hp<=0;
+    cq.res.push({kill, ttk: kill ? age : CFG.cq.timeout*1.25, acq: e.first ? e.first-e.t0 : CFG.cq.timeout, acc: e.eng ? e.on/e.eng : 0, head: e.on ? e.head/e.on : 0});
+    if(kill){ spawnBurst(enemy.position.clone().setY(1.2)); playHit(); }
+    const v=$('#hudVerdict');
+    if(sweep){ v.textContent = kill ? '✓' : '✗'; v.style.color = kill ? C.good : C.bad; }
+    else { v.textContent = kill ? (age/1000).toFixed(2)+'s' : 'نجا'; v.style.color = kill ? C.good : C.bad; }
+    enemy.visible=false; cq.cur=null; cq.i++; $('#hudCount').textContent=cq.i;
+    if(cq.i>=cq.n){ const c=cq; cq=null; spawnTimer=setTimeout(()=>c.onDone(c.res), 450); }
+    else spawnTimer=setTimeout(()=>{ if(running&&cq) spawnEnemy(performance.now()); }, U(450,900));
+  }
+}
+const cqSpeed = r => 1000/r.ttk;   // kills per second: higher is better, misses count as a slow kill
+const W_FLICK=.6, W_H=.25, W_V=.15;
+function combineTracking(s){
+if(!s || s.insufficient) return s;
+const parts=[{k:s.med, w:W_FLICK}];
+if(trackRes.h) parts.push({k:trackRes.h.k, w:W_H});
+if(trackRes.v) parts.push({k:trackRes.v.k, w:W_V});
+const sw=parts.reduce((a,p)=>a+p.w,0), kc=Math.exp(parts.reduce((a,p)=>a+p.w*Math.log(Math.max(.3,p.k)),0)/sw);
+const max = s.kind==='cam'?300:400, clampK=k=>Math.max(0.55,Math.min(1.8,k));
+s.flickNext=s.next; s.kComb=kc; s.track={h:trackRes.h, v:trackRes.v}; s.parts=parts;
+s.next=Math.max(1,Math.min(max,Math.round(s.cur/clampK(kc))));
+s.nLo=Math.max(1,Math.round(s.cur/clampK(kc*s.hi/s.med))); s.nHi=Math.min(max,Math.round(s.cur/clampK(kc*s.lo/s.med)));
+return s;
+}
+let sweep = null;
+const shuffle = a => { a=[...a]; for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+function sweepLabel(){ const b=sweep.plan[sweep.i]; return b.practice ? 'إحماء' : `جولة ${sweep.i - sweep.nPractice + 1} من ${sweep.plan.length - sweep.nPractice}`; }
+function startSweep(kind, opts={}){
+const max = kind==='cam'?300:400;
+const anchor = opts.anchor || (kind==='cam'?S.cam:S.gyro);
+const center = opts.center || anchor;
+const mults = opts.fine ? CFG.sweep.fine : CFG.sweep.levels;
+const sensOf = m => Math.max(1, Math.min(max, Math.round(center*m)));
+const first = shuffle(mults).map(m=>({sens:sensOf(m)}));
+const plan = (opts.fine ? [] : [{sens:anchor, practice:true}]).concat(first, [...first].reverse().map(b=>({...b})));
+sweep = {kind, anchor, center, fine:!!opts.fine, plan, i:0, nPractice: opts.fine?0:1, blocks:[], prev: opts.prev||[] };
+S.phase=kind; S.check=false; running=true; inputMode = kind==='cam' ? 'finger' : 'gyro';
+unlockAudio(); show(null);
+beginBlock();
+}
+function setRawSens(kind, v){ if(kind==='cam') S.cam=v; else S.gyro=v; }   // test-only, not saved
+function beginBlock(){
+const b = sweep.plan[sweep.i];
+setRawSens(sweep.kind, b.sens);
+sweep.cur = {sens:b.sens, practice:!!b.practice, trials:null, track:{h:null, v:null}};
+trials=[]; target=null; trial=null; track=null; trackBall.visible=false;
+const mid = ballAngles(new THREE.Vector3(0, CFG.ballY, -CFG.rowDist));
+view.yaw=0; view.pitch=mid.pitch; currentIdx=-1; jumpBag=[];
+row.visible=true; refreshShadows();
+$('#hudPhase').textContent = sweepLabel(); $('#hudCount').textContent='0'; $('#hudTotal').textContent=CFG.sweep.flicks; $('#hudVerdict').textContent='';
+const bn=$('#banner'); bn.textContent = b.practice ? 'إحماء: جولة تجربة لا تُحسب' : sweepLabel() + ' · استعد'; bn.hidden=false;
+spawnTimer = setTimeout(()=>{ if(!running) return; bn.hidden=true; spawnTarget(performance.now()); }, 1200);
+}
+function trackSegments(samples){
+const Sm = samples.filter(s=>s.t>=0.5); const segs=[]; let cur=null;
+for(const s of Sm){ const k=Math.floor(s.t/0.5); if(!cur || cur.k!==k){ cur={k,on:0,n:0}; segs.push(cur); }
+cur.n++; if(Math.hypot(s.ay-s.ty, s.ap-s.tp) <= s.rad) cur.on++; }
+return segs.filter(g=>g.n>0).map(g=>g.on/g.n);
+}
+function flickTPs(list){
+return list.filter(t=>!t.warm).map(t=> t.hit && t.mt ? Math.log2(t.D/(2*t.rad)+1)/(t.mt/1000) : 0);
+}
+function endBlock(){
+if(!sweep) return;
+const c=sweep.cur; c.tps = flickTPs(trials); c.trials = trials.slice();
+if(!c.practice) sweep.blocks.push(c);
+sweep.i++;
+if(sweep.i >= sweep.plan.length) return endSweep();
+beginBlock();
+}
+const mean = a => a.length ? a.reduce((x,y)=>x+y,0)/a.length : 0;
+function blockMetrics(b, rs){
+const pick = a => rs ? a.map(()=>a[Math.floor(Math.random()*a.length)]) : a;
+const cqs = b.cq && b.cq.length ? pick(b.cq) : null;
+return { tp: median(pick(b.tps)), h: b.track.h&&b.track.h.length ? mean(pick(b.track.h)) : null, v: b.track.v&&b.track.v.length ? mean(pick(b.track.v)) : null,
+  cq: cqs ? mean(cqs.map(cqSpeed)) : null, ttk: cqs ? median(cqs.map(r=>r.ttk)) : null };
+}
+function scoreBlocks(blocks, rs){
+const m = blocks.map(b=>blockMetrics(b, rs));
+const avg = k => { const v=m.map(x=>x[k]).filter(x=>x!=null); return v.length ? mean(v) : null; };
+const aTp=avg('tp')||1, aH=avg('h'), aV=avg('v'), aC=avg('cq'), W=CFG.sweep;
+return m.map(x=>{ let s=W.wFlick*(x.tp/aTp), w=W.wFlick;
+if(aC && x.cq!=null){ s+=W.wCq*(x.cq/aC); w+=W.wCq; }
+if(aH && x.h!=null){ s+=W.wH*(x.h/aH); w+=W.wH; }
+if(aV && x.v!=null){ s+=W.wV*(x.v/aV); w+=W.wV; }
+return s/w; });
+}
+function fitQuad(xs, ys){
+let S0=0,S1=0,S2=0,S3=0,S4=0,T0=0,T1=0,T2=0;
+xs.forEach((x,i)=>{ const y=ys[i], x2=x*x; S0++; S1+=x; S2+=x2; S3+=x2*x; S4+=x2*x2; T0+=y; T1+=x*y; T2+=x2*y; });
+const M=[[S0,S1,S2,T0],[S1,S2,S3,T1],[S2,S3,S4,T2]];
+for(let c=0;c<3;c++){ let p=c; for(let r=c+1;r<3;r++) if(Math.abs(M[r][c])>Math.abs(M[p][c])) p=r; [M[c],M[p]]=[M[p],M[c]];
+if(Math.abs(M[c][c])<1e-12) return null;
+for(let r=0;r<3;r++) if(r!==c){ const f=M[r][c]/M[c][c]; for(let k=c;k<4;k++) M[r][k]-=f*M[c][k]; } }
+return {a:M[0][3]/M[0][0], b:M[1][3]/M[1][1], c:M[2][3]/M[2][2]};
+}
+function peakOf(xs, ys){
+const lo=Math.min(...xs), hi=Math.max(...xs), f=fitQuad(xs, ys);
+if(f && f.c < -1e-6){ const x=-f.b/(2*f.c); if(x>=lo-0.02 && x<=hi+0.02) return {x:Math.max(lo,Math.min(hi,x)), fit:f, edge:false}; }
+const lv={}; xs.forEach((x,i)=>{ const k=x.toFixed(4); (lv[k]=lv[k]||[]).push(ys[i]); });
+let bx=xs[0], by=-Infinity; for(const k in lv){ const y=mean(lv[k]); if(y>by){ by=y; bx=+k; } }
+return {x:bx, fit:f, edge: Math.abs(bx-lo)<1e-6 || Math.abs(bx-hi)<1e-6};
+}
+function analyseSweep(kind, anchor, blocks){
+const max = kind==='cam'?300:400;
+const xs = blocks.map(b=>Math.log(b.sens/anchor));
+const ys = scoreBlocks(blocks);
+const pk = peakOf(xs, ys);
+const boots=[]; for(let i=0;i<CFG.sweep.boot;i++){ const p=peakOf(xs, scoreBlocks(blocks, true)); boots.push(p.x); }
+boots.sort((a,b)=>a-b);
+const toSens = x => Math.max(1, Math.min(max, Math.round(anchor*Math.exp(x))));
+const rec = toSens(pk.x), lo = toSens(boots[Math.floor(boots.length*.1)]), hi = toSens(boots[Math.floor(boots.length*.9)]);
+const predict = x => pk.fit ? pk.fit.a + pk.fit.b*x + pk.fit.c*x*x : null;
+const gain = pk.fit ? (predict(pk.x)/predict(0) - 1) : 0;
+const levels = {}; blocks.forEach((b,i)=>{ const L=levels[b.sens]=levels[b.sens]||{sens:b.sens, scores:[], tp:[], h:[], v:[], ttk:[]};
+const m=blockMetrics(b); L.scores.push(ys[i]); L.tp.push(m.tp); if(m.h!=null) L.h.push(m.h); if(m.v!=null) L.v.push(m.v); if(m.ttk!=null) L.ttk.push(m.ttk); });
+const table = Object.values(levels).sort((a,b)=>a.sens-b.sens).map(L=>({sens:L.sens, score:mean(L.scores), tp:mean(L.tp), h:L.h.length?mean(L.h):null, v:L.v.length?mean(L.v):null, ttk:L.ttk.length?mean(L.ttk):null}));
+return {kind, anchor, rec, lo:Math.min(lo,rec), hi:Math.max(hi,rec), edge:pk.edge, fit:pk.fit, gain, xs, ys, table, blocks};
+}
+function endSweep(){
+const sw=sweep, kind=sw.kind, all = sw.prev.concat(sw.blocks);
+const res = analyseSweep(kind, sw.anchor, all);
+res.rounds = all.length; res.fineDone = sw.fine || (S.best[kind] && S.best[kind].fineDone && false);
+if(sw.fine) res.fineDone = true;
+S.best[kind] = res;
+setRawSens(kind, sw.anchor);
+stopPhase();
+$('#phaseCard').innerHTML = sweepHTML(kind); show('#sPhase'); $('#phaseCard').scrollTop=0;
+}
+function chartSweep(r){
+const w=600,h=210,pl=46,pr=14,pt=14,pb=30;
+const sx = r.blocks.map(b=>b.sens), minS=Math.min(...sx, r.lo)*0.98, maxS=Math.max(...sx, r.hi)*1.02;
+let minY=Math.min(...r.ys), maxY=Math.max(...r.ys); const pad=(maxY-minY)*.2||.05; minY-=pad; maxY+=pad;
+const X=s=>pl+(Math.log(s)-Math.log(minS))/(Math.log(maxS)-Math.log(minS))*(w-pl-pr), Y=v=>pt+(1-(v-minY)/(maxY-minY))*(h-pt-pb);
+let o=`<svg class="chart" viewBox="0 0 ${w} ${h}" role="img" aria-label="أداؤك مقابل الحساسية">`;
+o+=`<rect x="${X(r.lo)}" y="${pt}" width="${Math.max(2,X(r.hi)-X(r.lo))}" height="${h-pt-pb}" fill="${C.accent}" opacity=".13"/>`;
+if(r.fit){ let d=''; for(let i=0;i<=60;i++){ const s=minS*Math.pow(maxS/minS,i/60), x=Math.log(s/r.anchor), y=r.fit.a+r.fit.b*x+r.fit.c*x*x; d+=(i?'L':'M')+X(s).toFixed(1)+','+Y(Math.max(minY,Math.min(maxY,y))).toFixed(1); }
+o+=`<path d="${d}" fill="none" stroke="${C.steel}" stroke-width="2"/>`; }
+r.blocks.forEach((b,i)=>{ o+=`<circle cx="${X(b.sens)}" cy="${Y(r.ys[i])}" r="4.5" fill="${C.fg}" opacity=".85"/>`; });
+o+=`<line x1="${X(r.anchor)}" x2="${X(r.anchor)}" y1="${pt}" y2="${h-pb}" stroke="${C.muted}" stroke-dasharray="4 4"/>`;
+o+=`<line x1="${X(r.rec)}" x2="${X(r.rec)}" y1="${pt}" y2="${h-pb}" stroke="${C.accent}" stroke-width="2"/>`;
+[...new Set(sx.concat([r.rec]))].sort((a,b)=>a-b).forEach(s=>{ o+=`<text x="${X(s)}" y="${h-10}" fill="${s===r.rec?C.accent:C.muted}" font-size="11" text-anchor="middle" font-family="JetBrains Mono,monospace">${s}</text>`; });
+return o+`</svg>`;
+}
+function sweepHTML(kind){
+const r=S.best[kind], name = kind==='cam'?'الكاميرا':'الجايرو';
+const nextBtn = kind==='cam' && !S.gyroOnly ? `<button class="btn primary" id="toGyro">المرحلة 2: الجايرو</button>` : `<button class="btn primary" id="toFinal">النتيجة النهائية</button>`;
+const diff = r.rec - r.anchor, gainPct = Math.round(r.gain*100);
+const verdict = Math.abs(diff) <= Math.max(2, r.anchor*0.02)
+? `حساسيتك الحالية ${r.anchor}% هي الأفضل لك تقريباً`
+: `أداؤك أفضل بـ ${r.rec}% من حساسيتك الحالية ${r.anchor}%`;
+const rows = r.table.map(t=>`<tr><td class="num">${t.sens}%${t.sens===r.anchor?' <span style="color:var(--muted)">(الحالية)</span>':''}</td><td class="num">${t.tp.toFixed(2)}</td><td class="num">${t.ttk!=null?(t.ttk/1000).toFixed(2)+'s':'—'}</td><td class="num">${t.h!=null?Math.round(t.h*100)+'%':'—'}</td><td class="num">${t.v!=null?Math.round(t.v*100)+'%':'—'}</td><td class="num" style="color:${t.score>=Math.max(...r.table.map(q=>q.score))-1e-9?C.accent:C.fg}">${Math.round(t.score*100)}</td></tr>`).join('');
+return `<div class="eyebrow">نتيجة ${name} · ${r.rounds} جولة عمياء${r.fineDone?' · مع التدقيق':''}</div>
+<div class="grid2">
+<div class="res">
+<div class="label">أفضل حساسية ${name} ليدك · بدون سكوب</div>
+<div class="big"><span class="new">${r.rec}<span class="pct">%</span></span></div>
+<div class="range" style="direction:rtl;text-align:right;font-family:var(--f-body)">الدقة: بين <b dir="ltr" style="font-family:var(--f-num)">${r.lo}%</b> و <b dir="ltr" style="font-family:var(--f-num)">${r.hi}%</b></div>
+<div class="diag ${Math.abs(diff)<=Math.max(2,r.anchor*0.02)?'good':'under'}" style="font-size:16px">${verdict}</div>
+${gainPct>0 && Math.abs(diff)>2 ? `<p style="font-size:13px">تحسّن متوقع في أدائك: حوالي ${gainPct}%.</p>`:''}
+</div>
+<div class="res">
+<div class="label">كيف حسبناها</div>
+<p style="font-size:13.5px">جرّبت ${r.table.length} حساسيات حول حساسيتك، من ×0.7 إلى ×1.4، كل واحدة مرتين وأنت لا تعرف أيها. في كل جولة قسنا <strong>سرعة الإصابة مع الدقة</strong> (40%)، و<strong>زمن قتل خصم قريب يتحرك حولك</strong> بعد التفاف واسع (35%)، و<strong>بقاء الإيم على الكرة المتحركة</strong> (25%). الرقم المختار هو <strong>قمة منحنى أدائك</strong>، لا نظرية عامة.</p>
+</div>
+</div>
+${r.edge ? `<div class="note warn">أفضل أداء لك كان عند طرف المدى الذي جرّبناه (${r.rec}%)، فقد تكون حساسيتك المثالية أبعد قليلاً. وسّع البحث حول هذا الرقم لتتأكد.</div>`:''}
+${(r.hi-r.lo) > Math.max(8, r.rec*0.08) ? `<div class="note warn">النطاق واسع، أي أن الفرق بين الحساسيات في أدائك صغير أو أن نتائجك تذبذبت. جولة التدقيق تضيّقه.</div>`:''}
+${!S.calibrated[kind]?`<div class="note warn">لم تُدخل قياس البوصلة، فسرعة الالتفاف في الاختبار تقديرية. أدخله في البداية ليطابق الاختبار لعبتك.</div>`:''}
+<div><h3>منحنى أدائك</h3>
+<div class="legend" style="margin:6px 0"><span style="--c:${C.fg}">جولة</span><span style="--c:${C.steel}">المنحنى</span><span style="--c:${C.accent}">الأفضل ونطاق الدقة</span><span style="--c:${C.muted}">حساسيتك الحالية</span></div>
+<div class="chartwrap">${chartSweep(r)}</div></div>
+<div class="chartwrap"><table class="final-table conv">
+<thead><tr><th>الحساسية</th><th>سرعة الإصابة</th><th>زمن القتل بالكلوز</th><th>تتبّع ←→</th><th>تتبّع ↑↓</th><th>النتيجة</th></tr></thead>
+<tbody>${rows}</tbody></table></div>
+<div class="actions">
+${r.edge ? `<button class="btn primary" data-widen="${kind}">وسّع البحث حول ${r.rec}%</button>`
+: !r.fineDone ? `<button class="btn primary" data-fine="${kind}">تدقيق حول ${r.rec}% (دقيقتان)</button>` : ''}
+${nextBtn.replace(r.edge || !r.fineDone ? 'btn primary' : 'btn primary', r.edge || !r.fineDone ? 'btn ghost' : 'btn primary')}
+<button class="btn ghost" data-resweep="${kind}">أعد الاختبار</button>
+</div>`;
+}
+let ptr=null, last=null;
+const fingerOn = () => inputMode==='finger' || inputMode==='both';
+hud.addEventListener('pointerdown', e=>{ if(!fingerOn() || ptr!==null) return; if(e.pointerType==='mouse' && !S.preview) return; ptr=e.pointerId; last={x:e.clientX,y:e.clientY}; try{hud.setPointerCapture(ptr)}catch(_){} });
+hud.addEventListener('pointermove', e=>{
+if(e.pointerId!==ptr || !fingerOn()) return;
+const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
+for(const ce of (evs.length?evs:[e])){
+const k = S.camDeg100 * S.cam/100 / W;
+view.yaw += (ce.clientX-last.x)*k; view.pitch -= (ce.clientY-last.y)*k;
+view.pitch = Math.max(-80, Math.min(80, view.pitch));
+last={x:ce.clientX,y:ce.clientY};
+if(running && trial){ const ts = ce.timeStamp > trial.t0 ? ce.timeStamp : performance.now(); sampleTrial(ts); }
+}
+});
+document.addEventListener('touchmove', e=>{ if(running || e.target===hud) e.preventDefault(); }, {passive:false});
+['gesturestart','gesturechange','gestureend'].forEach(n=>document.addEventListener(n, e=>e.preventDefault(), {passive:false}));
+document.addEventListener('dblclick', e=>e.preventDefault(), {passive:false});
+const lift = e=>{ if(e.pointerId===ptr){ ptr=null; last=null; } };
+hud.addEventListener('pointerup', lift); hud.addEventListener('pointercancel', lift);
+let gyroOn=false, gyroLast=0, gotMotion=false, padPos={x:0,y:0};
+function screenAngle(){ if(screen.orientation && typeof screen.orientation.angle==='number') return screen.orientation.angle; if(typeof window.orientation==='number') return (window.orientation+360)%360; return 0; }
+function onMotion(e){
+const rr=e.rotationRate; if(!rr || rr.alpha==null) return; gotMotion=true;
+const now=performance.now(), dt = gyroLast ? Math.min(60, now-gyroLast)/1000 : 0; gyroLast=now; if(!dt) return;
+const raw={a:rr.alpha||0, b:rr.beta||0, g:rr.gamma||0}, ang=screenAngle();
+if(cal.step){ calFeed(raw, dt); return; }
+let yaw, pitch; // deg/s: yaw + = turn right, pitch + = look up
+if(S.gmap){
+const m=S.gmap, flip = (typeof m.ang==='number' && Math.abs(((ang-m.ang)+360)%360-180) < 1) ? -1 : 1;  // held the other way round
+yaw = flip*m.yawSign*raw[m.yawAxis]; pitch = flip*m.pitchSign*raw[m.pitchAxis];
+} else {
+const b=raw.b, g=raw.g;
+if(ang===90){ yaw=-b; pitch=-g; } else if(ang===270){ yaw=b; pitch=g; } else if(ang===180){ yaw=g; pitch=-b; } else { yaw=-g; pitch=b; }
+}
+const dz=0.4; if(Math.abs(yaw)<dz) yaw=0; if(Math.abs(pitch)<dz) pitch=0;
+const dyaw=yaw*dt, dpitch=pitch*dt;
+if(inputMode==='gyro' || inputMode==='both'){
+const k = S.gyroRatio100*S.gyro/100;
+view.yaw += dyaw*k; view.pitch = Math.max(-80,Math.min(80, view.pitch + dpitch*k));
+if(running && trial) sampleTrial(now);
+}
+padPos.x=Math.max(-66,Math.min(66,(padPos.x+dyaw*4)*0.985)); padPos.y=Math.max(-40,Math.min(40,(padPos.y-dpitch*4)*0.985));
+const pd=$('#padDot'); if(pd) pd.style.transform=`translate(calc(-50% + ${padPos.x}px), calc(-50% + ${padPos.y}px))`;
+}
+const cal = {step:null, acc:{a:0,b:0,g:0}, yawAxis:null, yawSign:1};
+const CAL_YAW_DEG = 30, CAL_PITCH_DEG = 20;
+function startCal(){
+cal.step='yaw'; cal.acc={a:0,b:0,g:0}; cal.yawAxis=null;
+$('#gyroReady').hidden=true; $('#gyroCal').hidden=false;
+$('#calStepTag').textContent='معايرة 1 من 2'; $('#calTitle').textContent='أدِر الهاتف إلى اليمين';
+$('#calText').innerHTML='أمسك الهاتف بالعرض كما في اللعبة، ثم التفت به إلى <strong>اليمين</strong> ببطء، كأنك تنظر إلى خصم على يمينك.';
+$('#calFill').style.width='0%';
+}
+function calFeed(raw, dt){
+for(const k of ['a','b','g']) if(Math.abs(raw[k])>1) cal.acc[k]+=raw[k]*dt;
+const keys = cal.step==='yaw' ? ['a','b','g'] : ['a','b','g'].filter(k=>k!==cal.yawAxis);
+let best=keys[0]; for(const k of keys) if(Math.abs(cal.acc[k])>Math.abs(cal.acc[best])) best=k;
+const need = cal.step==='yaw' ? CAL_YAW_DEG : CAL_PITCH_DEG;
+$('#calFill').style.width = Math.min(100, Math.abs(cal.acc[best])/need*100)+'%';
+if(Math.abs(cal.acc[best]) < need) return;
+if(cal.step==='yaw'){
+cal.yawAxis=best; cal.yawSign=Math.sign(cal.acc[best]);
+cal.step='pitch'; cal.acc={a:0,b:0,g:0};
+$('#calStepTag').textContent='معايرة 2 من 2'; $('#calTitle').textContent='ارفع نظرك للأعلى';
+$('#calText').innerHTML='الآن أمِل أعلى الهاتف للخلف قليلاً، كأنك <strong>تنظر للأعلى</strong> إلى خصم فوق سطح.';
+$('#calFill').style.width='0%';
+} else {
+S.gmap={yawAxis:cal.yawAxis, yawSign:cal.yawSign, pitchAxis:best, pitchSign:Math.sign(cal.acc[best]), ang:screenAngle()};
+store.set('gmap', S.gmap); cal.step=null;
+padPos.x=0; padPos.y=0;
+$('#gyroCal').hidden=true; $('#gyroReady').hidden=false;
+}
+}
+async function enableGyro(){
+const err=$('#gyroErr'); err.hidden=true;
+try{
+if(typeof DeviceMotionEvent==='undefined') throw new Error('nosensor');
+if(typeof DeviceMotionEvent.requestPermission==='function'){ const r=await DeviceMotionEvent.requestPermission(); if(r!=='granted') throw new Error('denied'); }
+if(!gyroOn){ addEventListener('devicemotion', onMotion); gyroOn=true; }
+setTimeout(()=>{
+if(gotMotion){ $('#gyroNeed').hidden=true; if(S.gmap) $('#gyroReady').hidden=false; else startCal(); return; }
+err.hidden=false;
+err.textContent = !window.isSecureContext
+? 'المتصفح لا يعطي بيانات الجايرو لأن الصفحة ليست على رابط https. افتح الأداة من رابطها المنشور على الهاتف.'
+: 'لم تصل أي قراءة من الجايرو. إن كنت تفتح الأداة داخل تطبيق Claude أو من رابط claude.ai فالجايرو محجوب هناك، افتحها من رابطها المستقل في Safari أو Chrome.';
+}, 800);
+}catch(e){
+err.hidden=false;
+err.textContent = e.message==='denied' ? 'رُفض إذن الحركة. اسمح للمتصفح باستخدام حساسات الحركة ثم أعد المحاولة.' : 'هذا الجهاز أو المتصفح لا يدعم الجايروسكوب.';
+}
+}
+const median = a => { const s=[...a].sort((x,y)=>x-y), m=s.length>>1; return s.length%2 ? s[m] : (s[m-1]+s[m])/2; };
+function bootstrapCI(a, n=1000){
+const meds=[]; for(let i=0;i<n;i++){ const r=[]; for(let j=0;j<a.length;j++) r.push(a[Math.floor(Math.random()*a.length)]); meds.push(median(r)); }
+meds.sort((x,y)=>x-y); return [meds[Math.floor(n*.05)], meds[Math.floor(n*.95)]];
+}
+function summarise(kind){
+const valid = trials.filter(t=>!t.warm && t.a);
+if(valid.length < (S.check?6:10)) return {kind, insufficient:true, n:valid.length};
+const raw = valid.map(t=>t.a.primary), m0=median(raw), mad=median(raw.map(v=>Math.abs(v-m0)))||0.05;
+const keep = valid.filter(t=>Math.abs(t.a.primary-m0) <= 3*1.4826*mad);
+const g = keep.map(t=>t.a.primary);
+const med = median(g), [lo,hi] = bootstrapCI(g);
+const cur = kind==='cam'?S.cam:S.gyro, max = kind==='cam'?300:400;
+const clampK = k => Math.max(0.55, Math.min(1.8, k));
+const next = Math.max(1, Math.min(max, Math.round(cur/clampK(med))));
+const nLo = Math.max(1, Math.round(cur/clampK(hi))), nHi = Math.min(max, Math.round(cur/clampK(lo)));
+const width = (hi-lo)/med;
+const conf = width < .1 ? 'high' : width < .2 ? 'mid' : 'low';
+const over=keep.filter(t=>t.a.kind==='over').length, under=keep.filter(t=>t.a.kind==='under').length;
+const repr = keep.reduce((b,t)=>Math.abs(t.a.primary-med)<Math.abs(b.a.primary-med)?t:b, keep[0]);
+return {kind, cur, next, nLo, nHi, med, lo, hi, conf, over, under, good:keep.length-over-under, n:keep.length, dropped:valid.length-keep.length,
+corr: median(keep.map(t=>t.a.corr)), settle: median(keep.map(t=>t.a.settle)), vmax: median(keep.map(t=>t.a.vmax)), keep, repr};
+}
+const esc = s => String(s);
+function diag(s){
+const pct = Math.round(Math.abs(s.med-1)*100);
+if(s.lo > 1) return {cls:'over', title:`حركتك الأولى تتجاوز الكرة بنحو ${pct}% ثم ترجع`, body:'يدك تنطلق وتتوقف في المكان الصحيح بالنسبة لها، لكن الحساسية تضخّم الحركة فيقطع الإيم أبعد من الهدف. الحل خفض الحساسية بنفس النسبة.'};
+if(s.hi < 1) return {cls:'under', title:`حركتك الأولى تتوقف قبل الكرة بنحو ${pct}%`, body:'يدك تتوقف قبل أن يصل الإيم، ثم تحتاج سحبة تصحيح ثانية تضيّع وقتاً في القتال. الحل رفع الحساسية بنفس النسبة.'};
+return {cls:'good', title:'حركتك الأولى تقف على الكرة', body:'النطاق المحسوب يشمل 100%، أي أن الفرق بين حركتك والهدف ضمن هامش الخطأ. حساسيتك الحالية مناسبة.'};
+}
+const confTxt = {high:'دقة عالية', mid:'دقة متوسطة', low:'دقة ضعيفة'};
+function chartTrials(s){
+const w=600,h=180,pl=46,pr=12,pt=14,pb=22, lo=.5, hi=1.6;
+const y=v=>pt+(hi-Math.max(lo,Math.min(hi,v)))/(hi-lo)*(h-pt-pb);
+const n=s.keep.length, x=i=>pl+(i+.5)*(w-pl-pr)/n, tol=median(s.keep.map(t=>t.a.tol));
+let o=`<svg class="chart" viewBox="0 0 ${w} ${h}" role="img" aria-label="أين توقفت الحركة الأولى في كل محاولة">`;
+o+=`<rect x="${pl}" y="${y(s.hi)}" width="${w-pl-pr}" height="${Math.max(1,y(s.lo)-y(s.hi))}" fill="${C.accent}" opacity=".14"/>`;
+o+=`<rect x="${pl}" y="${y(1+tol)}" width="${w-pl-pr}" height="${y(1-tol)-y(1+tol)}" fill="${C.good}" opacity=".10"/>`;
+[.5,.75,1,1.25,1.5].forEach(v=>{ o+=`<line x1="${pl}" x2="${w-pr}" y1="${y(v)}" y2="${y(v)}" stroke="${C.line}" ${v===1?'stroke-width="1.5"':'stroke-dasharray="3 4"'}/><text x="${pl-6}" y="${y(v)+4}" fill="${C.muted}" font-size="11" text-anchor="end" font-family="JetBrains Mono,monospace">${Math.round(v*100)}%</text>`; });
+o+=`<line x1="${pl}" x2="${w-pr}" y1="${y(s.med)}" y2="${y(s.med)}" stroke="${C.accent}" stroke-width="2"/>`;
+s.keep.forEach((t,i)=>{ const c=t.a.kind==='over'?C.bad:t.a.kind==='under'?C.steel:C.good;
+o+=`<line x1="${x(i)}" x2="${x(i)}" y1="${y(1)}" y2="${y(t.a.primary)}" stroke="${c}" stroke-width="2" opacity=".5"/><circle cx="${x(i)}" cy="${y(t.a.primary)}" r="5" fill="${c}"/>`; });
+return o+`</svg>`;
+}
+function chartVelocity(t){
+const a=t.a, P=a.prof, w=600,h=190,pl=46,pr=46,pt=16,pb=24;
+const tMax=Math.min(P[P.length-1].t, Math.max(a.tPrimary*2.4, 600)), vMax=a.vmax*1.1||1;
+const x=v=>pl+v/tMax*(w-pl-pr), yv=v=>pt+(1-v/vMax)*(h-pt-pb), yp=p=>pt+(1-Math.max(0,Math.min(1.6,p))/1.6)*(h-pt-pb);
+const pts=P.filter(p=>p.t<=tMax);
+const area=`M${x(0)},${yv(0)} `+pts.map(p=>`L${x(p.t).toFixed(1)},${yv(p.v).toFixed(1)}`).join(' ')+` L${x(pts[pts.length-1].t)},${yv(0)} Z`;
+const pl2=pts.map(p=>`${x(p.t).toFixed(1)},${yp(p.p).toFixed(1)}`).join(' ');
+const kc=a.kind==='over'?C.bad:a.kind==='under'?C.steel:C.good;
+return `<svg class="chart" viewBox="0 0 ${w} ${h}" role="img" aria-label="سرعة اليد وموقع الإيم خلال محاولة نموذجية">
+<line x1="${pl}" x2="${w-pr}" y1="${yp(1)}" y2="${yp(1)}" stroke="${C.accent}" stroke-dasharray="4 4"/>
+<text x="${w-pr+6}" y="${yp(1)+4}" fill="${C.accent}" font-size="11" font-family="JetBrains Mono,monospace">100%</text>
+<path d="${area}" fill="${C.steel}" opacity=".22"/>
+<polyline points="${pts.map(p=>`${x(p.t).toFixed(1)},${yv(p.v).toFixed(1)}`).join(' ')}" fill="none" stroke="${C.steel}" stroke-width="1.5"/>
+<polyline points="${pl2}" fill="none" stroke="${C.fg}" stroke-width="2.2" stroke-linejoin="round"/>
+<line x1="${x(a.tPrimary)}" x2="${x(a.tPrimary)}" y1="${pt}" y2="${h-pb}" stroke="${kc}" stroke-width="1.5"/>
+<circle cx="${x(a.tPrimary)}" cy="${yp(a.primary)}" r="5" fill="${kc}"/>
+<text x="${x(a.tPrimary)+6}" y="${yp(a.primary)-8}" fill="${kc}" font-size="12" font-family="JetBrains Mono,monospace">${Math.round(a.primary*100)}%</text>
+<text x="${pl-6}" y="${yv(a.vmax)+4}" fill="${C.steel}" font-size="10.5" text-anchor="end" font-family="JetBrains Mono,monospace">${Math.round(a.vmax)}°/s</text>
+<text x="${x(0)}" y="${h-6}" fill="${C.muted}" font-size="11" font-family="JetBrains Mono,monospace">0</text>
+<text x="${w-pr}" y="${h-6}" fill="${C.muted}" font-size="11" text-anchor="end" font-family="JetBrains Mono,monospace">${Math.round(tMax)} ms</text>
+</svg>`;
+}
+function chartTrack(r){
+const P=r.show.filter(p=>p.t<=5.5); if(P.length<4) return '';
+const w=600,h=150,pl=40,pr=10,pt=10,pb=22;
+let mn=Infinity,mx=-Infinity; P.forEach(p=>{ mn=Math.min(mn,p.a,p.b); mx=Math.max(mx,p.a,p.b); }); const pad=(mx-mn)*.1||1; mn-=pad; mx+=pad;
+const x=t=>pl+(t-P[0].t)/(P[P.length-1].t-P[0].t)*(w-pl-pr), y=v=>pt+(1-(v-mn)/(mx-mn))*(h-pt-pb);
+const line=k=>P.map(p=>`${x(p.t).toFixed(1)},${y(p[k]).toFixed(1)}`).join(' ');
+return `<svg class="chart" viewBox="0 0 ${w} ${h}" role="img" aria-label="مسار الكرة ومسار الإيم">
+<line x1="${pl}" x2="${w-pr}" y1="${y(0)}" y2="${y(0)}" stroke="${C.line}" stroke-dasharray="3 4"/>
+<polyline points="${line('b')}" fill="none" stroke="${C.accent}" stroke-width="2.4" stroke-dasharray="6 4"/>
+<polyline points="${line('a')}" fill="none" stroke="${C.fg}" stroke-width="2" stroke-linejoin="round"/>
+<text x="${pl-6}" y="${y(mx-pad)+4}" fill="${C.muted}" font-size="10.5" text-anchor="end" font-family="JetBrains Mono,monospace">${(mx-pad).toFixed(0)}°</text>
+<text x="${pl-6}" y="${y(mn+pad)+4}" fill="${C.muted}" font-size="10.5" text-anchor="end" font-family="JetBrains Mono,monospace">${(mn+pad).toFixed(0)}°</text>
+<text x="${w-pr}" y="${h-6}" fill="${C.muted}" font-size="11" text-anchor="end" font-family="JetBrains Mono,monospace">${(P[P.length-1].t-P[0].t).toFixed(1)} s</text>
+</svg>`;
+}
+function trackCard(r, axis){
+const name = axis==='h' ? 'التتبّع يمين ويسار' : 'التتبّع فوق وتحت';
+if(!r) return `<div class="res"><div class="label">${name}</div><p style="font-size:14px">لم يكتمل هذا الاختبار، فلم يدخل في الحساب.</p></div>`;
+const pct=Math.round(Math.abs(r.k-1)*100);
+const d = r.k>1.06 ? {c:'over', t:`الإيم يتخطى الكرة عند التفافها بنحو ${pct}%`}
+: r.k<0.94 ? {c:'under', t:`الإيم لا يلحق الكرة، ينقص بنحو ${pct}%`}
+: {c:'good', t:'تتبّعك مطابق لحركة الكرة'};
+return `<div class="res">
+<div class="label">${name}</div>
+<div class="diag ${d.c}" style="font-size:17px">${d.t}</div>
+<div class="stats">
+<div class="stat"><b>${Math.round(r.k*100)}%</b><span>حركة الإيم ÷ حركة الكرة</span></div>
+<div class="stat"><b>${Math.round(r.onPct*100)}%</b><span>من الوقت على الكرة</span></div>
+<div class="stat"><b>${r.lag}ms</b><span>تأخر ردة الفعل</span></div>
+</div>
+<div class="chartwrap">${chartTrack(r)}</div>
+</div>`;
+}
+function mixHTML(s){
+if(!s.parts) return '';
+const nm=[ 'الكرات الأربع', 'تتبّع ←→', 'تتبّع ↑↓' ];
+const lines = s.parts.map((p,i)=>`${Math.round(p.w*100)}% × ${Math.round(p.k*100)}%  ${nm[i]}`).join('<br>');
+return `<div class="res"><div class="label">كيف خرج الرقم النهائي</div>
+<div class="mix">${lines}<br>= ${Math.round(s.kComb*100)}% → ${s.cur}% ÷ ${s.kComb.toFixed(2)} = <b style="color:${C.accent}">${s.next}%</b></div>
+<p style="font-size:13px">الكرات الأربع لها الوزن الأكبر لأنها أدق قياس لحركة يدك. التتبّع يصحّح الرقم حسب سلوكك مع خصم يتحرك. الكرات وحدها كانت ستعطي ${s.flickNext}%.</p></div>`;
+}
+function phaseHTML(s){
+const name = s.kind==='cam'?'الكاميرا':'الجايرو';
+if(s.insufficient) return `<div class="eyebrow">نتيجة ${name}</div><h2>المحاولات الصالحة غير كافية</h2>
+<p>سجّلنا ${s.n} محاولة فقط. أعد المرحلة وتحرّك نحو كل كرة بحركة واحدة.</p>
+<div class="actions"><button class="btn primary" data-redo="${s.kind}">أعد المرحلة</button><button class="btn ghost" data-home>البداية</button></div>`;
+const d=diag(s), delta=Math.round((s.next/s.cur-1)*100);
+const after = s.kind==='cam' && !S.gyroOnly ? `<button class="btn ghost" id="toGyro">المرحلة 2: الجايرو</button>` : `<button class="btn ghost" id="toFinal">النتيجة النهائية</button>`;
+return `<div class="eyebrow">نتيجة ${name} · ${s.n} محاولة محسوبة${s.dropped?` · استبعدنا ${s.dropped} شاذة`:''}${s.track?' · مع اختبار التتبّع':''}</div>
+<div class="grid2">
+<div class="res">
+<div class="diag ${d.cls}">${d.title}</div>
+<p style="font-size:14px">${d.body}</p>
+<div class="stats">
+<div class="stat"><b>${s.over}</b><span>تجاوز</span></div>
+<div class="stat"><b>${s.under}</b><span>توقف قبل</span></div>
+<div class="stat"><b>${s.good}</b><span>مباشر</span></div>
+</div>
+</div>
+<div class="res">
+<div class="label">حساسية ${name} المقترحة · بدون سكوب</div>
+<div class="big"><span class="old">${s.cur}%</span><span class="arrow">→</span><span class="new">${s.next}<span class="pct">%</span></span></div>
+<div class="range">${s.nLo}% – ${s.nHi}%</div>
+<span class="conf ${s.conf}">${confTxt[s.conf]}</span>
+<div class="stats">
+<div class="stat"><b>${Math.round(s.med*100)}%</b><span>وصول الحركة الأولى</span></div>
+<div class="stat"><b>${s.corr}</b><span>تصحيحات</span></div>
+<div class="stat"><b>${(s.settle/1000).toFixed(2)}s</b><span>زمن الثبات</span></div>
+</div>
+</div>
+</div>
+${s.track ? `<div><h3>اختبار الكرة المتحركة</h3>
+<div class="legend" style="margin:6px 0"><span style="--c:${C.accent}">مسار الكرة</span><span style="--c:${C.fg}">مسار الإيم</span></div>
+<div class="trk">${trackCard(s.track.h,'h')}${trackCard(s.track.v,'v')}</div></div>
+<div class="trk">${mixHTML(s)}</div>` : ''}
+${!S.calibrated[s.kind]?`<div class="note warn">لم تُدخل قياس البوصلة من لعبتك، فالاختبار استخدم سرعة التفاف تقديرية. ارجع للبداية وأدخل القياس لتكون النتيجة مطابقة لببجي.</div>`:''}
+${s.conf==='low'?`<div class="note bad">حركاتك متذبذبة كثيراً بين محاولة وأخرى، فالنطاق واسع. هذا ثبات يد أكثر منه حساسية. أعد المرحلة بهدوء قبل اعتماد الرقم.</div>`:''}
+<div><h3>أين توقفت حركتك الأولى في كل محاولة</h3>
+<div class="legend" style="margin:6px 0"><span style="--c:${C.bad}">تجاوز</span><span style="--c:${C.steel}">توقف قبل</span><span style="--c:${C.good}">مباشر</span><span style="--c:${C.accent}">المتوسط ونطاق الثقة</span></div>
+<div class="chartwrap">${chartTrials(s)}</div></div>
+<div><h3>داخل محاولة واحدة: سرعة يدك (الأزرق) وموقع الإيم (الأبيض)</h3>
+<p style="font-size:13px">الخط العمودي هو لحظة انتهاء حركتك الأولى، حين تهبط سرعة يدك. موقع الإيم في تلك اللحظة هو الرقم الذي نحسب منه.</p>
+<div class="chartwrap">${chartVelocity(s.repr)}</div></div>
+<div class="actions">
+${S.conv[s.kind] && S.conv[s.kind].done
+? `<button class="btn primary" data-showconv="${s.kind}">ثبتت: ${S.conv[s.kind].final}%</button>`
+: `<button class="btn primary" data-conv="${s.kind}">ثبّت الحساسية: الجولة 2 بـ ${S.conv[s.kind] ? S.conv[s.kind].next : s.next}%</button>`}
+${after}
+<button class="btn ghost" data-redo="${s.kind}">أعد المرحلة</button>
+</div>`;
+}
+const convTol = v => Math.max(CFG.convTolMin, Math.round(v*CFG.convTolPct));
+function newConv(){ return {rounds:[], streak:0, done:false, final:null, next:null, forced:false}; }
+function recordRound(kind, s){
+const c = S.conv[kind] || (S.conv[kind]=newConv());
+const on = Math.abs(s.next - s.cur) <= convTol(s.cur);
+c.rounds.push({tested:s.cur, sugg:s.next, k:(s.kComb||s.med), on});
+c.streak = on ? c.streak+1 : 0;
+c.next = on ? s.cur : s.cur + Math.max(-CFG.convStep, Math.min(CFG.convStep, s.next - s.cur));
+if(c.streak >= CFG.convStreak){
+const last = c.rounds.slice(-CFG.convStreak); c.done=true;
+c.final = Math.round(last.reduce((a,r)=>a+r.tested,0)/last.length);
+} else if(c.rounds.length >= CFG.convMax){
+const last = c.rounds.slice(-3).map(r=>r.sugg); c.done=true; c.forced=true; c.final=Math.round(median(last));
+}
+return c;
+}
+function convergeHTML(kind){
+const name = kind==='cam'?'الكاميرا':'الجايرو', c=S.conv[kind];
+const nextBtn = kind==='cam' && !S.gyroOnly ? `<button class="btn primary" id="toGyro">المرحلة 2: الجايرو</button>` : `<button class="btn primary" id="toFinal">النتيجة النهائية</button>`;
+const rows = c.rounds.map((r,i)=>{
+const pct=Math.round((r.k-1)*100), what = Math.abs(pct)<=3 ? 'على الهدف' : pct>0 ? `تجاوز ${pct}%` : `نقص ${-pct}%`;
+return `<tr><td>${i+1}</td><td class="num">${r.tested}%</td><td>${what}</td><td class="num">${r.sugg}%</td><td style="color:${r.on?C.good:C.muted}">${r.on?'✓ قريب':'—'}</td></tr>`; }).join('');
+const head = c.done
+? `<h2>${c.forced?'أفضل رقم بعد '+c.rounds.length+' جولات':'ثبتت حساسيتك'}: <span style="color:${C.accent};font-family:var(--f-num)">${c.final}%</span></h2>
+<p>${c.forced?'نتائجك لم تثبت تماماً، فأخذنا الوسط من آخر 3 جولات. جرّبه في اللعبة، ويمكنك إعادة التثبيت لاحقاً.':'جولتان متتاليتان أعطتا نفس الرقم تقريباً، فهذه حساسية '+name+' المناسبة ليدك.'}</p>`
+: `<h2>الجولة ${c.rounds.length+1}: نجرّب <span style="color:${C.accent};font-family:var(--f-num)">${c.next}%</span></h2>
+<p>${c.streak? 'الرقم الأخير كان قريباً من يدك، نعيد تجربته مرة أخرى للتأكد.' : 'نغيّر الحساسية خطوة (10 كحد أقصى) ونعيد الاختبار، حتى تعطي جولتان متتاليتان نفس الرقم.'}</p>`;
+return `<div class="eyebrow">تثبيت حساسية ${name} · ${c.rounds.length} ${c.rounds.length===1?'جولة':'جولات'}</div>
+${head}
+<div class="chartwrap"><table class="final-table conv">
+<thead><tr><th>#</th><th>جرّبنا</th><th>النتيجة</th><th>المقترح</th><th>الحالة</th></tr></thead>
+<tbody>${rows}</tbody></table></div>
+<div class="note">الجولة الأولى اختبار كامل. كل جولة بعدها: 12 كرة ثابتة، ثم تتبّع يمين ويسار وفوق وتحت لمدة 8 ثوانٍ لكل واحد.</div>
+<div class="actions">${c.done ? nextBtn + `<button class="btn ghost" data-conv="${kind}" data-restart="1">أعد التثبيت</button>`
+: `<button class="btn primary" data-conv="${kind}">ابدأ الجولة ${c.rounds.length+1}</button><button class="btn ghost" data-convstop="${kind}">توقف واعتمد ${c.rounds[c.rounds.length-1].sugg}%</button>`}</div>`;
+}
+function checkHTML(kind, before, after){
+const name = kind==='cam'?'الكاميرا':'الجايرو';
+if(after.insufficient) return `<div class="eyebrow">جولة التحقق · ${name}</div><h2>المحاولات غير كافية</h2><div class="actions"><button class="btn primary" data-check="${kind}">أعد التحقق</button></div>`;
+const e0=Math.round(Math.abs(before.med-1)*100), e1=Math.round(Math.abs(after.med-1)*100);
+const ok = after.lo<=1 && after.hi>=1 || e1<=6;
+const nextBtn = kind==='cam' && !S.gyroOnly ? `<button class="btn primary" id="toGyro">المرحلة 2: الجايرو</button>` : `<button class="btn primary" id="toFinal">النتيجة النهائية</button>`;
+return `<div class="eyebrow">جولة التحقق · ${name}</div>
+<h2>${ok?'الرقم الجديد يناسب يدك':'ما زال هناك فرق، الرقم يحتاج تعديلاً آخر'}</h2>
+<div class="cmp">
+<div class="res"><div class="label">قبل · ${before.cur}%</div><div class="big"><span class="new" style="color:${e0>6?C.bad:C.good}">${e0}<span class="pct">%</span></span></div><div class="label">${before.med>1?'تجاوز':'نقص'} في الحركة الأولى</div></div>
+<div class="res"><div class="label">بعد · ${after.cur}%</div><div class="big"><span class="new" style="color:${e1>6?C.bad:C.good}">${e1}<span class="pct">%</span></span></div><div class="label">${after.med>1?'تجاوز':'نقص'} في الحركة الأولى</div></div>
+</div>
+${ok?'':`<p>المقترح بعد التحقق: <strong style="font-family:var(--f-num)">${after.next}%</strong></p>`}
+<div class="actions">${ok?nextBtn:`<button class="btn primary" data-check="${kind}" data-use="${after.next}">تحقق بـ ${after.next}%</button>${nextBtn.replace('btn primary','btn ghost')}`}</div>`;
+}
+function finalHTML(){
+const val = (k)=>{ const cv=S.conv[k], r=S.results[k];
+if(S.best[k]) return S.best[k].rec;
+if(cv && cv.done) return cv.final;
+if(cv && cv.rounds.length) return cv.rounds[cv.rounds.length-1].sugg;
+if(r && !r.insufficient) return r.next; return null; };
+const cam=val('cam'), gy=val('gyro');
+const camV = cam==null?'—':cam+'%', gyV = gy==null?'لم يُختبر':gy+'%';
+const text = `حساسية الكلوز (معيار الكلوز)\nالجهاز: ${deviceLabel()}\nالكاميرا - بدون سكوب TPP: ${camV}\nالكاميرا - بدون سكوب FPP: ${camV}\nالجايرو - بدون سكوب TPP: ${gyV}\nالجايرو - بدون سكوب FPP: ${gyV}`;
+return `<div class="eyebrow">النتيجة النهائية</div>
+<h2>حساسية الكلوز الخاصة بك</h2>
+<p>على <strong>${deviceLabel()}</strong>. هذه الأرقام لهذا الجهاز فقط، فإن غيّرت الجهاز أعد الاختبار عليه.</p>
+<div class="chartwrap"><table class="final-table">
+<thead><tr><th>الإعداد في اللعبة</th><th>القيمة</th></tr></thead>
+<tbody>
+<tr><td>الكاميرا ← بدون سكوب (TPP)</td><td class="n">${camV}</td></tr>
+<tr><td>الكاميرا ← بدون سكوب (FPP)</td><td class="n">${camV}</td></tr>
+<tr><td>الجايرو ← بدون سكوب (TPP)</td><td class="n">${gyV}</td></tr>
+<tr><td>الجايرو ← بدون سكوب (FPP)</td><td class="n">${gyV}</td></tr>
+</tbody></table></div>
+<div class="note">ضع الأرقام في اللعبة والعب جولة في ساحة التدريب، ثم أعد الاختبار بالأرقام الجديدة. عندما تقول النتيجة «حركتك الأولى تقف على الكرة» في المرحلتين، فهذه حساسيتك.</div>
+<textarea id="copySrc" readonly style="position:absolute;opacity:0;pointer-events:none;width:1px;height:1px">${esc(text)}</textarea>
+<div class="actions"><button class="btn primary" id="copy">انسخ الأرقام</button><button class="btn ghost" id="again">اختبار جديد</button></div>`;
+}
+// ---- daily close-quarters training: same enemy drill, at the player's own sensitivity, history kept per day ----
+let trainMode = store.get('trainMode','both');
+function trainBriefShow(){
+  document.querySelectorAll('#trainMode [data-tm]').forEach(c=>c.setAttribute('aria-pressed', c.dataset.tm===trainMode));
+  const parts = []; if(trainMode!=='gyro') parts.push(`الكاميرا <b style="font-family:var(--f-num)">${S.cam}%</b>`); if(trainMode!=='finger') parts.push(`الجايرو <b style="font-family:var(--f-num)">${S.gyro}%</b>`);
+  $('#trainSens').innerHTML = 'الحساسية في التمرين: ' + parts.join(' · ') + (S.calibrated.cam||S.calibrated.gyro ? '' : ' <span style="color:var(--accent)">(بدون قياس البوصلة: سرعة الالتفاف تقديرية)</span>');
+  show('#sTrainBrief');
+}
+function startTrain(){
+  const mode = trainMode;
+  S.phase=null; S.check=false; running=true; inputMode=mode; trials=[]; target=null; trial=null; track=null; trackBall.visible=false;
+  view.yaw=0; view.pitch=-3; unlockAudio(); show(null);
+  startCQ(CFG.cq.nTrain, res=>{ stopPhase(); finishTrain(mode, res); }, {train:true});
+}
+function finishTrain(mode, res){
+  const kills = res.filter(r=>r.kill);
+  const sess = { d: new Date().toISOString(), mode, cam:S.cam, gyro:S.gyro, n:res.length, kills:kills.length,
+    ttk: median(res.map(r=>r.ttk)), acq: median(res.map(r=>r.acq)), acc: mean(res.map(r=>r.acc)), head: kills.length ? mean(kills.map(r=>r.head)) : 0,
+    best: kills.length ? Math.min(...kills.map(r=>r.ttk)) : null };
+  const hist = store.get('trainHist', []); hist.push(sess); while(hist.length>90) hist.shift(); store.set('trainHist', hist);
+  $('#phaseCard').innerHTML = trainHTML(sess, hist); show('#sPhase'); $('#phaseCard').scrollTop=0;
+}
+function trainChart(hist){
+  const H2 = hist.slice(-30); if(H2.length<2) return '';
+  const w=600,h=170,pl=46,pr=14,pt=14,pb=24, ys=H2.map(s=>s.ttk/1000);
+  let mn=Math.min(...ys), mx=Math.max(...ys); const pad=(mx-mn)*.2||.1; mn=Math.max(0,mn-pad); mx+=pad;
+  const X=i=>pl+i*(w-pl-pr)/(H2.length-1), Y=v=>pt+(v-mn)/(mx-mn)*(h-pt-pb);   // lower time drawn higher
+  let o=`<svg class="chart" viewBox="0 0 ${w} ${h}" role="img" aria-label="تطور زمن القتل عبر التمارين">`;
+  [mn+pad/2, (mn+mx)/2, mx-pad/2].forEach(v=>{ o+=`<line x1="${pl}" x2="${w-pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="${C.line}" stroke-dasharray="3 4"/><text x="${pl-6}" y="${Y(v)+4}" fill="${C.muted}" font-size="11" text-anchor="end" font-family="JetBrains Mono,monospace">${v.toFixed(2)}s</text>`; });
+  o+=`<polyline points="${ys.map((v,i)=>`${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join(' ')}" fill="none" stroke="${C.accent}" stroke-width="2.2" stroke-linejoin="round"/>`;
+  ys.forEach((v,i)=>{ o+=`<circle cx="${X(i)}" cy="${Y(v)}" r="${i===ys.length-1?5:3.2}" fill="${i===ys.length-1?C.accent:C.fg}"/>`; });
+  o+=`<text x="${pl}" y="${h-6}" fill="${C.muted}" font-size="11" font-family="JetBrains Mono,monospace">${H2.length} تمرين</text>`;
+  return o+`</svg>`;
+}
+function trainHTML(s, hist){
+  const prev = hist.slice(0,-1).filter(h=>h.mode===s.mode), last = prev[prev.length-1];
+  const pb = prev.length ? Math.min(...prev.map(h=>h.ttk)) : null;
+  const delta = last ? Math.round((s.ttk/last.ttk-1)*100) : null;
+  const isPB = pb!=null && s.ttk < pb;
+  // the weakest of the three skills decides the advice
+  // a 45–150° turn: ~250 ms reaction plus the swing itself; past ~650 ms the turn is what's costing the fight
+  const tip = s.kills < s.n*0.85 ?{t:'خصوم كثيرون نجوا منك', b:'غالباً تصل إليهم لكن الإيم لا يثبت عليهم مع حركتهم. ركّز على الجسم أولاً بدل الرأس، وحرّك الإيم مع الخصم بدل أن تلحقه بعد أن يتحرك.'}
+    : s.acq > 650 ? {t:'نقطة ضعفك: سرعة الالتفاف', b:'أغلب الوقت يضيع قبل أن يصل الإيم للخصم. التفت بحركة واحدة سريعة نحو السهم، ولا تبطئ قبل الوصول. إذا كنت تتجاوز الخصم كثيراً فحساسيتك عالية، وإذا كنت تحتاج سحبتين فهي منخفضة.'}
+    : s.acc < 0.7 ? {t:'نقطة ضعفك: ثبات الإيم بعد الوصول', b:'تصل للخصم بسرعة لكن الإيم يخرج منه عندما يغيّر اتجاهه. تابع الخصم بالجايرو بحركات صغيرة، وتوقّع تغيير الاتجاه بدل أن تتبعه متأخراً.'}
+    : s.head < 0.25 ? {t:'التالي: ارفع الإيم للرأس', b:'التفافك وثباتك جيدان. الآن ضع الإيم على مستوى الرأس أثناء الالتفاف، فالرأس يقتل بنصف الوقت.'}
+    : {t:'أداء قوي', b:'التفاف سريع وثبات جيد ونسبة رأس عالية. حافظ على نفس الحساسية وكرّر التمرين يومياً حتى يصبح الأداء ثابتاً.'};
+  const modeName = {both:'إصبع + جايرو', finger:'إصبع', gyro:'جايرو'}[s.mode];
+  return `<div class="eyebrow">تمرين الكلوز · ${modeName} · ${s.kills} من ${s.n} قتل</div>
+<div class="grid2">
+<div class="res">
+<div class="label">زمن القتل (الوسيط)</div>
+<div class="big"><span class="new">${(s.ttk/1000).toFixed(2)}<span class="pct">s</span></span></div>
+${isPB ? `<div class="diag good" style="font-size:17px">رقم قياسي جديد لك</div>` : delta!=null ? `<div class="diag ${delta<0?'good':'under'}" style="font-size:16px">${delta<0?'أسرع':'أبطأ'} بـ ${Math.abs(delta)}% من التمرين السابق</div>` : `<div class="label">أول تمرين لك، هذا هو خط البداية.</div>`}
+${pb!=null ? `<div class="label">أفضل رقم سابق: <b style="font-family:var(--f-num)">${(pb/1000).toFixed(2)}s</b></div>`:''}
+</div>
+<div class="res">
+<div class="diag ${tip.t==='أداء قوي'?'good':'under'}" style="font-size:17px">${tip.t}</div>
+<p style="font-size:14px">${tip.b}</p>
+</div>
+</div>
+<div class="stats">
+<div class="stat"><b>${(s.acq/1000).toFixed(2)}s</b><span>زمن الالتفاف للخصم</span></div>
+<div class="stat"><b>${Math.round(s.acc*100)}%</b><span>ثبات الإيم بعد الوصول</span></div>
+<div class="stat"><b>${Math.round(s.head*100)}%</b><span>من الوقت على الرأس</span></div>
+</div>
+${hist.length>1 ? `<div><h3>تطورك: زمن القتل في كل تمرين (الأعلى أسرع)</h3><div class="chartwrap">${trainChart(hist.filter(h=>h.mode===s.mode))}</div></div>` : ''}
+<div class="note">أسرع طريق ليصبح الكلوز عندك قوياً: نفس الحساسية، تمرين قصير كل يوم، ثم مباراة TDM مباشرة بعده لتنقل الحركة إلى اللعبة.</div>
+<div class="actions"><button class="btn primary" id="trainAgain">تمرين آخر</button><button class="btn ghost" data-home>البداية</button></div>`;
+}
+const screens=['#sDesk','#sHome','#sCamBrief','#sGyroBrief','#sTrainBrief','#sPhase','#sFinal'];
+function show(id){ screens.forEach(s=>$(s).hidden = s!==id); $('#hud').hidden = id!==null; }
+function readInputs(){
+S.cam = Math.max(1,Math.min(300, Math.round(+$('#inCam').value)||100));
+S.gyro = Math.max(1,Math.min(400, Math.round(+$('#inGyro').value)||300));
+$('#inCam').value=S.cam; $('#inGyro').value=S.gyro; store.set('cam',S.cam); store.set('gyro',S.gyro);
+S.device = $('#inDevice').value; store.set('device', S.device);
+const sw=+$('#inSwipe').value, g9=+$('#inGyro90').value;
+S.swipeIn = sw>0 ? sw : ''; S.gyro90In = g9>0 ? g9 : '';
+S.camDeg100 = sw>0 ? sw*100/S.cam : CFG.camDegPerWidth;
+S.gyroRatio100 = g9>0 ? (g9/90)*100/S.gyro : CFG.gyroRatio;
+S.calibrated = {cam: sw>0, gyro: g9>0};   // only a compass reading from the player's own game counts as calibrated
+['swipeIn','gyro90In','camDeg100','gyroRatio100','calibrated'].forEach(k=>store.set(k,S[k]));
+}
+function goLandscape(){
+const el=document.documentElement;
+try{ const p = el.requestFullscreen && el.requestFullscreen({navigationUI:'hide'});
+Promise.resolve(p).then(()=>screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape')).catch(()=>{}); }catch(_){}
+}
+function startPhase(kind, check){
+S.phase=kind; S.check=!!check; trials=[]; target=null; trial=null; running=true;
+track=null; trackRes={h:null, v:null}; trackBall.visible=false;
+inputMode = kind==='cam' ? 'finger' : 'gyro';
+$('#hudPhase').textContent = (check?'تحقق · ':'') + (kind==='cam' ? 'الكاميرا · إصبع' : 'الجايرو · حركة الجهاز');
+$('#hudCount').textContent='0'; $('#hudTotal').textContent = check?CFG.checkTrials:CFG.trials; $('#hudVerdict').textContent='';
+show(null);
+const mid = ballAngles(new THREE.Vector3(0, CFG.ballY, -CFG.rowDist));
+view.yaw = 0; view.pitch = mid.pitch; idleYaw = 0; currentIdx = -1; jumpBag = [];
+unlockAudio();
+row.visible = true; refreshShadows();
+spawnTimer = setTimeout(()=>spawnTarget(performance.now()), 700);
+}
+function stopPhase(){ if(sweep){ setRawSens(sweep.kind, sweep.anchor); sweep=null; } running=false; inputMode='none'; clearTimeout(spawnTimer); track=null; trackBall.visible=false; cq=null; enemy.visible=false; S.train=null; $('#banner').hidden=true; target=null; trial=null; row.visible=false; tRing.visible=false; balls.forEach(b=>b.mesh.material=tMatIdle); refreshShadows(); }
+function endPhase(){
+const kind=S.phase, check=S.check; stopPhase();
+const s = summarise(kind);
+if(check){
+if(s.insufficient){ $('#phaseCard').innerHTML = `<div class="eyebrow">تثبيت ${kind==='cam'?'الكاميرا':'الجايرو'}</div><h2>الجولة لم تكتمل</h2><p>سجّلنا ${s.n} محاولة فقط. أعد نفس الجولة.</p><div class="actions"><button class="btn primary" data-conv="${kind}">أعد الجولة</button></div>`; }
+else { combineTracking(s); S.checks[kind]=s; recordRound(kind, s); $('#phaseCard').innerHTML = convergeHTML(kind); }
+}
+else { combineTracking(s); S.results[kind]=s; S.checks[kind]=null; S.conv[kind]=newConv(); if(!s.insufficient) recordRound(kind, s); $('#phaseCard').innerHTML = phaseHTML(s); }
+show('#sPhase'); $('#phaseCard').scrollTop=0;
+}
+function setSens(kind, v){ if(kind==='cam') S.cam=v; else S.gyro=v; $('#inCam').value=S.cam; $('#inGyro').value=S.gyro; store.set('cam',S.cam); store.set('gyro',S.gyro); }
+function toFinal(){ $('#finalCard').innerHTML=finalHTML(); show('#sFinal'); }
+document.addEventListener('click', e=>{
+const b=e.target.closest('button'); if(!b) return;
+if(b.hasAttribute('data-home')){ stopPhase(); S.trainPending=false; show('#sHome'); return; }
+if(b.dataset.tm){ trainMode=b.dataset.tm; store.set('trainMode', trainMode); trainBriefShow(); return; }
+if(b.dataset.redo){ const k=b.dataset.redo; const r=S.results[k]; if(r && !r.insufficient) setSens(k, r.cur); startPhase(k,false); return; }
+if(b.dataset.fine){ const k=b.dataset.fine, r=S.best[k]; startSweep(k, {fine:true, anchor:r.anchor, center:r.rec, prev:r.blocks}); return; }
+if(b.dataset.widen){ const k=b.dataset.widen, r=S.best[k]; startSweep(k, {anchor:r.anchor, center:r.rec, prev:r.blocks}); return; }
+if(b.dataset.resweep){ const k=b.dataset.resweep, r=S.best[k]; startSweep(k, {anchor:r.anchor}); return; }
+if(b.dataset.conv){ const k=b.dataset.conv;
+if(b.dataset.restart){ const r=S.results[k]; S.conv[k]=newConv(); if(r && !r.insufficient) recordRound(k, r); }
+const c=S.conv[k]; if(!c || c.next==null) return;
+setSens(k, c.next); startPhase(k,true); return; }
+if(b.dataset.convstop){ const k=b.dataset.convstop, c=S.conv[k]; c.done=true; c.forced=true; c.final=c.rounds[c.rounds.length-1].sugg; $('#phaseCard').innerHTML=convergeHTML(k); return; }
+if(b.dataset.showconv){ $('#phaseCard').innerHTML=convergeHTML(b.dataset.showconv); $('#phaseCard').scrollTop=0; return; }
+if(b.dataset.check){ const k=b.dataset.check; const v = b.dataset.use ? +b.dataset.use : S.results[k].next;
+if(b.dataset.use){ S.results[k] = Object.assign({}, S.checks[k]); }  // chained check: compare against the latest round
+setSens(k, v); startPhase(k,true); return; }
+switch(b.id){
+case 'goCam': readInputs(); S.gyroOnly=false; S.results={cam:null,gyro:null}; S.checks={cam:null,gyro:null}; S.conv={cam:null,gyro:null}; S.best={cam:null,gyro:null}; goLandscape(); show('#sCamBrief'); break;
+case 'goGyroOnly': readInputs(); S.gyroOnly=true; S.results={cam:null,gyro:null}; S.checks={cam:null,gyro:null}; S.conv={cam:null,gyro:null}; S.best={cam:null,gyro:null}; goLandscape(); show('#sGyroBrief'); break;
+case 'deskPreview': S.preview=true; show('#sHome'); break;
+case 'startCam': startSweep('cam'); break;
+case 'toGyro': show('#sGyroBrief'); break;
+case 'enableGyro': enableGyro(); break;
+case 'recal': startCal(); break;
+case 'startGyro': if(S.trainPending){ S.trainPending=false; startTrain(); } else startSweep('gyro'); break;
+case 'skipGyro': if(S.trainPending){ S.trainPending=false; trainBriefShow(); break; } toFinal(); break;
+case 'toFinal': toFinal(); break;
+case 'goTrain': readInputs(); S.trainPending=false; goLandscape(); trainBriefShow(); break;
+case 'trainAgain': trainBriefShow(); break;
+case 'startTrain':
+  if(trainMode!=='finger' && !(gyroOn && S.gmap)){ S.trainPending=true; show('#sGyroBrief'); break; }
+  startTrain(); break;
+case 'quit': stopPhase(); show('#sHome'); break;
+case 'again': show('#sHome'); break;
+case 'copy': {
+const t=$('#copySrc').value, done=()=>{ b.textContent='تم النسخ'; setTimeout(()=>b.textContent='انسخ الأرقام',1600); };
+const fb=()=>{ const ta=$('#copySrc'); ta.style.pointerEvents='auto'; ta.select(); try{ document.execCommand('copy'); done(); }catch(_){} ta.style.pointerEvents='none'; };
+if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done).catch(fb); else fb();
+break; }
+}
+});
+function drawHud(now){
+hx.clearRect(0,0,W,H);
+const cx=W/2, cy=H/2;
+const ind = target ? target : (cq && cq.cur) ? (()=>{ const p=enemy.position.clone().setY(1.2), a=ballAngles(p); return {pos:p, yaw:a.yaw, pitch:a.pitch}; })() : null;
+if(ind){
+const v = ind.pos.clone().project(camera);
+const behind = v.z>1;
+let sx=(v.x*.5+.5)*W, sy=(-v.y*.5+.5)*H;
+if(behind || sx<0 || sx>W || sy<0 || sy>H){
+let ax = wrap(ind.yaw-view.yaw), ay = -(ind.pitch-view.pitch);
+const a=Math.atan2(ay,ax), R=Math.min(W,H)*.36;
+hx.save(); hx.translate(cx+Math.cos(a)*R, cy+Math.sin(a)*R); hx.rotate(a);
+hx.fillStyle='rgba(242,160,61,.95)'; hx.beginPath(); hx.moveTo(14,0); hx.lineTo(-7,-10); hx.lineTo(-7,10); hx.closePath(); hx.fill(); hx.restore();
+}
+}
+if(running){
+const heading=((view.yaw%360)+360)%360, span=90, cw=Math.min(380, W*.42), x0=cx-cw/2, top=Math.max(10, 12);
+hx.save(); hx.beginPath(); hx.rect(x0,top,cw,34); hx.clip();
+hx.fillStyle='rgba(10,14,20,.35)'; hx.fillRect(x0,top,cw,34);
+hx.textAlign='center'; hx.font='600 11px "JetBrains Mono",monospace';
+const first=Math.ceil((heading-span/2)/5)*5;
+for(let d=first; d<=heading+span/2; d+=5){
+const x=cx+(d-heading)/span*cw, dd=((d%360)+360)%360, major=dd%15===0;
+hx.strokeStyle='rgba(255,255,255,.75)'; hx.lineWidth=1; hx.beginPath(); hx.moveTo(x,top+2); hx.lineTo(x,top+(major?10:6)); hx.stroke();
+if(major){ const lab={0:'N',90:'E',180:'S',270:'W'}[dd]; hx.fillStyle=lab?C.accent:'rgba(255,255,255,.85)'; hx.fillText(lab||String(dd), x, top+24); }
+}
+hx.restore();
+hx.fillStyle='#fff'; hx.beginPath(); hx.moveTo(cx,top+38); hx.lineTo(cx-5,top+44); hx.lineTo(cx+5,top+44); hx.closePath(); hx.fill();
+hx.font='700 12px "JetBrains Mono",monospace'; hx.textAlign='center'; hx.fillText(String(Math.round(heading)%360), cx, top+58);
+}
+hx.save(); hx.lineCap='round';
+const xh=()=>{ const a=6,b=15; hx.beginPath(); hx.moveTo(cx-b,cy);hx.lineTo(cx-a,cy);hx.moveTo(cx+a,cy);hx.lineTo(cx+b,cy);hx.moveTo(cx,cy-b);hx.lineTo(cx,cy-a);hx.moveTo(cx,cy+a);hx.lineTo(cx,cy+b);hx.stroke(); };
+hx.strokeStyle='rgba(0,0,0,.5)'; hx.lineWidth=4; xh(); hx.strokeStyle='#f5f8fb'; hx.lineWidth=2; xh();
+hx.fillStyle='#ff3b2f'; hx.beginPath(); hx.arc(cx,cy,2.4,0,7); hx.fill(); hx.restore();
+}
+let lastT=performance.now(), prevYaw=0, prevPitch=0, sway={x:0,y:0}, idleYaw=0;
+function frame(now){
+const dt=Math.min(.05,(now-lastT)/1000); lastT=now;
+if(running && trial) sampleTrial(now, false);
+if(running && track) updateTracking(now);
+if(running && cq) updateCQ(now);
+if(!running){ idleYaw += dt*4; view.yaw = idleYaw; view.pitch += (-2-view.pitch)*dt; }
+applyView();
+const vy = wrap(view.yaw-prevYaw)/Math.max(dt,1e-3), vp=(view.pitch-prevPitch)/Math.max(dt,1e-3);
+prevYaw=view.yaw; prevPitch=view.pitch;
+sway.x += (Math.max(-1,Math.min(1,-vy/220))-sway.x)*Math.min(1,dt*10);
+sway.y += (Math.max(-1,Math.min(1,-vp/220))-sway.y)*Math.min(1,dt*10);
+const br = Math.sin(now/1100);
+gun.position.set(GUN_BASE.x + sway.x*.025, GUN_BASE.y + sway.y*.02 + br*.003, GUN_BASE.z);
+gun.rotation.set(sway.y*.06 + br*.004, .05 + sway.x*.08, sway.x*.05);
+if(target){ const k=Math.min(1,(now-target.born)/180), pulse=1+Math.sin(now/120)*.04; tRing.scale.setScalar((1.6-.6*(1-Math.pow(1-k,3)))*pulse); tRing.lookAt(camera.position); }
+if(burstT0){ const age=(now-burstT0)/1000;
+if(age>.45){ burstGroup.visible=false; burstT0=0; }
+else { burstMat.opacity=1-age/.45; burstGroup.children.forEach((m,i)=>{ m.position.addScaledVector(burstVel[i], dt); burstVel[i].y-=9*dt; }); } }
+renderer.render(scene,camera);
+drawHud(now);
+requestAnimationFrame(frame);
+}
+row.visible=true; tRing.visible=true; burstGroup.visible=true;
+balls[0].mesh.material=tMat; balls[1].mesh.material=tMatOn;
+renderer.compile(scene, camera);
+row.visible=false; tRing.visible=false; burstGroup.visible=false; balls.forEach(b=>b.mesh.material=tMatIdle);
+refreshShadows();
+requestAnimationFrame(t=>{ lastT=t; frame(t); $('#loading').hidden=true; show(isTouch ? '#sHome' : '#sDesk'); });
+window.__miyar = { startCQ, updateCQ, spawnEnemy, startTrain, finishTrain, trainHTML, scoreBlocks, get cq(){ return cq; }, enemy, renderDevices, DEVICES, mapModel, analyseSweep, startSweep, get sweep(){ return sweep; }, sweepHTML, recordRound, newConv, convergeHTML, onMotion, analyseTrack, combineTracking, startTracking, get track(){ return track; }, get trackRes(){ return trackRes; }, get cal(){ return cal; }, get trials(){ return trials; }, get target(){ return target; }, view, S, analyse, endPhase, startPhase, renderer };
+})();
+</script>
+</body>
+</html>
